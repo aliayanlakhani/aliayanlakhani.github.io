@@ -253,56 +253,88 @@
     };
   }
 
-  /* 7. REAL DATA: tilt-rotor VTOL drone flying the recorded trajectory (TUM Software Lab × MathWorks).
-     Nacelle tilt follows the flight regime: vertical in hover, tilting in transition, forward in cruise. */
+  /* Real VTOL geometry (team STEP files, decimated) rendered with a tiny painter's-algorithm renderer. */
+  const VTOL = (() => {
+    const M = window.VTOL_MESH; if (!M) return null;
+    const P = {}; M.parts.forEach((p) => { P[p.name] = { v: p.v, f: p.f }; });
+    return P;
+  })();
+  function rot(v, yaw, pitch, roll) { // body -> world, z up
+    let [x, y, z] = v;
+    let c = Math.cos(roll), s = Math.sin(roll); [y, z] = [c * y - s * z, s * y + c * z];
+    c = Math.cos(pitch); s = Math.sin(pitch); [x, z] = [c * x + s * z, -s * x + c * z];
+    c = Math.cos(yaw); s = Math.sin(yaw); [x, y] = [c * x - s * y, s * x + c * y];
+    return [x, y, z];
+  }
+  function renderVTOL(c, cx, cy, scale, att, camAz, camEl, rotorAng) {
+    if (!VTOL) return;
+    const tris = [], L = [0.35, -0.45, 0.82];
+    const ca = Math.cos(camAz), sa = Math.sin(camAz), ce = Math.cos(camEl), se = Math.sin(camEl);
+    const view = ([x, y, z]) => { const xr = ca * x + sa * y, yr = -sa * x + ca * y; return [xr, ce * z - se * yr, se * z + ce * yr]; };
+    const add = (part, xf, shade) => {
+      const { v, f } = VTOL[part]; const pts = [];
+      for (let i = 0; i < v.length; i += 3) pts.push(view(rot(xf([v[i], v[i + 1], v[i + 2]]), att.yaw, att.pitch, att.roll)));
+      for (let i = 0; i < f.length; i += 3) {
+        const a = pts[f[i]], b = pts[f[i + 1]], d = pts[f[i + 2]];
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = d[0] - a[0], vy = d[1] - a[1], vz = d[2] - a[2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const nl = Math.hypot(nx, ny, nz) || 1;
+        const lam = Math.abs(nx * L[0] + ny * L[1] + nz * L[2]) / nl;
+        tris.push([a, b, d, (a[2] + b[2] + d[2]) / 3, shade(lam)]);
+      }
+    };
+    const body = (l) => { const g = 120 + 120 * l | 0; return `rgb(${g - 18},${g - 10},${g})`; };
+    const prop = (l) => `rgba(11,61,145,${0.55 + 0.35 * l})`;
+    add("fuselage", (p) => p, body);
+    add("nacelle", (p) => p, body);
+    for (const part of ["secondaryrotor_top", "secondaryrotor_bot"])            // nose propeller, spins about the x axis
+      add(part, ([x, y, z]) => { const cR = Math.cos(rotorAng * 1.7), sR = Math.sin(rotorAng * 1.7); return [x, cR * y - sR * z, sR * y + cR * z]; }, prop);
+    for (const k of [0, 1])                                                       // main lift rotor, two blades, spins about z
+      add("primaryrotor", ([x, y, z]) => { const a = rotorAng + k * Math.PI, cR = Math.cos(a), sR = Math.sin(a); return [cR * x - sR * y, sR * x + cR * y, z + 0.17]; }, prop);
+    tris.sort((p, q) => p[3] - q[3]);
+    for (const [a, b, d, , col] of tris) {
+      c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 0.4; c.beginPath();
+      c.moveTo(cx + a[0] * scale, cy - a[1] * scale); c.lineTo(cx + b[0] * scale, cy - b[1] * scale); c.lineTo(cx + d[0] * scale, cy - d[1] * scale);
+      c.closePath(); c.fill(); c.stroke();
+    }
+  }
+
+  /* 7. REAL DATA: my 3D A* reference flown by the multibody VTOL (TUM Software Lab × MathWorks).
+     Left: planned vs. flown altitude over the 1.34 km corridor. Right: the real airframe geometry with the
+     attitude implied by the flown path. */
   function flight(cv) {
     let g = setup(cv);
     const S = ((window.SHOWCASE || {}).drone || {}).multi_regime_corridor; if (!S) return () => {};
     const n = S.t.length, xmax = Math.max(...S.x, ...S.xp), zmin = Math.min(...S.z) - 0.5, zmax = Math.max(...S.z) + 1.5;
-    const names = ["", "hover", "transition", "cruise"], SPEED = 7; // samples per second
-    let tilt = 0;
-    function drawDrone(c, x, y, s, pitch, nac, spin) {
-      c.save(); c.translate(x, y); c.rotate(-pitch);
-      c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, 18 * s, 4.5 * s, 0, 0, 7); c.fill();           // fuselage
-      c.fillStyle = "#334155"; c.fillRect(-4 * s, -1.5 * s, 14 * s, 3 * s);                              // wing (side view)
-      c.beginPath(); c.moveTo(-17 * s, -2 * s); c.lineTo(-22 * s, -9 * s); c.lineTo(-18 * s, -9 * s); c.lineTo(-13 * s, -2 * s); c.fill(); // tail
-      for (const px of [-10 * s, 10 * s]) {                                                                // tilting nacelles + rotors
-        c.save(); c.translate(px, -3 * s); c.rotate(-nac);
-        c.fillStyle = "#475569"; c.fillRect(-1.5 * s, -8 * s, 3 * s, 8 * s);
-        const half = 11 * s * Math.abs(Math.cos(spin + px));
-        c.strokeStyle = ACCENT; c.lineWidth = 2; c.beginPath(); c.moveTo(-half, -8.5 * s); c.lineTo(half, -8.5 * s); c.stroke();
-        c.strokeStyle = "rgba(11,61,145,.18)"; c.lineWidth = 1; c.beginPath(); c.ellipse(0, -8.5 * s, 11 * s, 2 * s, 0, 0, 7); c.stroke();
-        c.restore();
-      }
-      c.restore();
-    }
+    const names = ["", "hover", "transition", "cruise"], SPEED = 6;
+    let pitchS = 0;
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
       const f = (t * SPEED) % (n - 1 + 25), fi = Math.min(f, n - 1), k = Math.floor(fi);
       const x = sampleAt(S.x, fi), z = sampleAt(S.z, fi), v = sampleAt(S.v, fi), reg = S.regime[k];
-      const px = 34, py = 16, pw = w - 48, ph = h - 70;
+      const split = w * 0.56, px = 34, py = 16, pw = split - 46, ph = h - 70;
       axes(c, px, py, pw, ph, "downrange x [m]", "altitude [m]");
       const X = (xx) => px + xx / xmax * pw, Z = (zz) => py + ph - (zz - zmin) / (zmax - zmin) * ph;
-      // terrain hint and plan
-      c.fillStyle = "#eef2f7"; c.beginPath(); c.moveTo(px, py + ph);
-      for (let i = 0; i <= 40; i++) c.lineTo(px + i / 40 * pw, py + ph - 6 - 5 * Math.sin(i * 0.7) - 3 * Math.sin(i * 1.9)); c.lineTo(px + pw, py + ph); c.fill();
       c.strokeStyle = MUTED; c.setLineDash([5, 4]); c.beginPath(); S.xp.forEach((xx, i) => (i ? c.lineTo : c.moveTo).call(c, X(xx), Z(S.zp[i]))); c.stroke(); c.setLineDash([]);
       c.lineWidth = 2;
       for (let i = 1; i <= k; i++) { c.strokeStyle = S.regime[i] === 2 ? HOT : ACCENT; c.beginPath(); c.moveTo(X(S.x[i - 1]), Z(S.z[i - 1])); c.lineTo(X(S.x[i]), Z(S.z[i])); c.stroke(); }
       c.beginPath(); c.moveTo(X(S.x[k]), Z(S.z[k])); c.lineTo(X(x), Z(z)); c.stroke(); c.lineWidth = 1;
-      // attitude from path slope, nacelle tilt smoothed toward regime target
-      const j = Math.min(n - 1, k + 1), pitch = Math.atan2((Z(S.z[Math.max(0, k - 1)]) - Z(S.z[j])), Math.max(1, X(S.x[j]) - X(S.x[Math.max(0, k - 1)]))) * 0.6;
-      const target = reg === 1 ? 0 : reg === 2 ? Math.min(1, (v - 12) / 8) * Math.PI / 2 : Math.PI / 2;
-      tilt += (target - tilt) * 0.08;
-      drawDrone(c, X(x), Z(z) - 12, 1.35, pitch, tilt, t * 40);
-      c.font = mono(10); c.fillStyle = MUTED; c.fillText("- - A* plan", px + pw - 250, py + 12); c.fillStyle = ACCENT; c.fillText("— flown", px + pw - 168, py + 12); c.fillStyle = HOT; c.fillText("— transition", px + pw - 104, py + 12);
-      // HUD
-      const bx = px + 10, by = py + ph - 84; c.fillStyle = "rgba(255,255,255,.94)"; c.fillRect(bx, by, 182, 66); c.strokeStyle = LINE; c.strokeRect(bx, by, 182, 66);
-      readout(c, bx + 8, by + 16, [["regime", names[reg]], ["speed", v.toFixed(1) + " m/s"], ["nacelle tilt", (tilt * 180 / Math.PI).toFixed(0) + "°"], ["track error", sampleAt(S.err, fi).toFixed(2) + " m"]]);
-      // speed strip
-      const sy = h - 22, sw = pw; c.fillStyle = LINE; c.fillRect(px, sy, sw, 4);
-      c.fillStyle = ACCENT; c.fillRect(px, sy, sw * fi / (n - 1), 4);
+      c.fillStyle = INK; c.beginPath(); c.arc(X(x), Z(z), 4, 0, 7); c.fill();
+      c.font = mono(10); c.fillStyle = MUTED; c.fillText("- - my A* reference", px + 8, py + ph - 30);
+      c.fillStyle = ACCENT; c.fillText("— flown", px + 8, py + ph - 16); c.fillStyle = HOT; c.fillText("— transition", px + 70, py + ph - 16);
+      // progress
+      const sy = h - 22; c.fillStyle = LINE; c.fillRect(px, sy, pw, 4); c.fillStyle = ACCENT; c.fillRect(px, sy, pw * fi / (n - 1), 4);
       c.fillStyle = MUTED; c.font = mono(9.5); c.fillText(`t = ${sampleAt(S.t, fi).toFixed(1)} s of ${S.t[n - 1].toFixed(0)} s`, px, sy - 4);
+
+      // close-up of the real airframe; pitch from flight-path angle
+      const j0 = Math.max(0, k - 2), j1 = Math.min(n - 1, k + 2);
+      const gamma = Math.atan2(S.z[j1] - S.z[j0], Math.max(0.5, S.x[j1] - S.x[j0]));
+      pitchS += (-gamma * 0.8 - pitchS) * 0.1;
+      const ox = split + (w - split) / 2, oy = h * 0.46, sc = Math.min(w - split, h) * 0.78;
+      c.strokeStyle = LINE; c.beginPath(); c.moveTo(split + 6, py); c.lineTo(split + 6, h - 12); c.stroke();
+      c.fillStyle = "rgba(15,23,42,.06)"; c.beginPath(); c.ellipse(ox, h - 46, sc * 0.33, 7, 0, 0, 7); c.fill();
+      renderVTOL(c, ox, oy, sc, { yaw: 0, pitch: pitchS, roll: 0 }, -2.3 + 0.25 * Math.sin(t * 0.2), 0.42, t * 9);
+      readout(c, split + 18, h - 44, [["regime", names[reg]], ["speed", `${v.toFixed(1)} m/s`], ["track error", `${sampleAt(S.err, fi).toFixed(2)} m`]]);
+      c.fillStyle = MUTED; c.font = mono(9); c.fillText("team airframe geometry (STEP)", split + 18, py + 10);
     };
   }
 

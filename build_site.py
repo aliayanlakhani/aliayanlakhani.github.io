@@ -22,7 +22,7 @@ EN = dict(
     cv=("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf", "Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.pdf"),
     hero_panel=("FIG.01 · Q4 cantilever, bending stress", "live", "hand-written canvas, no library", "session"),
     console=("My work, running", "FIG.01 · wind turbine blade with one MEMS sensor: particle filter vs. truth", "TUM × Wölfel Group · one MEMS accelerometer",
-             "FIG.02 · VTOL drone: A* plan vs. flown multibody model", "Figure 1, left: a rotor blade carries one MEMS accelerometer; my bootstrap particle filter recovers rotor azimuth and blade bending from it, starting from an unknown phase. Right: a 1.34 km corridor planned with 3D A* and flown by the Simscape Multibody drone through hover, transition and cruise. Both panels replay my own simulation output."),
+             "FIG.02 · my 3D A* reference flown by the multibody VTOL", "Figure 1, left: a rotor blade carries one MEMS accelerometer; my bootstrap particle filter recovers rotor azimuth and blade bending from it, starting from an unknown phase. Right: a 1.34 km corridor planned with 3D A* and flown by the Simscape Multibody drone through hover, transition and cruise. Both panels replay my own simulation output."),
     metrics=[("~80 %", "of factory layout generation automated at Krones"), ("1.5", "B.Sc. thesis grade: crash box UQ at AUDI"),
              ("1.0", "Modelling and Simulation (B.Sc.)"), ("4", "industry partners: AUDI, Krones, Wölfel, MathWorks")],
     ch_work=("CH.01", "Selected work", "systems built end to end"),
@@ -49,17 +49,25 @@ EN = dict(
                       "Showed that the particle filter collapses at 25 Hz sampling (ESS < 1 %) while EKF and UKF stay accurate, and that a vertical rotor axis is unobservable for every filter.",
                       "Sensor placement study: best position 0.7–0.8 L along the beam."],
              stack="ukf · particle filter · sensor fusion · structural dynamics · python"),
-        dict(diagram="assets/img/vtol_minefield.png", src="MATLAB output", fig="FIG.05 · 3D A* through 36 obstacles, flown with LQI control", meta=["TUM × MathWorks", "Software Lab"], status="since 03/2026",
-             title="Simulation and path planning for an alpine rescue drone",
-             text="Simulation framework for a VTOL search-and-rescue drone in MATLAB, Simulink and Simscape Multibody, developed with MathWorks.",
-             bullets=["Degraded RTK-GNSS modelled with Gaussian noise and 100 ms transport delay.",
-                      "3D A* planner with obstacle clearance, arc fillets and lookahead braking, integrated with gain-scheduled LQI control on the multibody drone.",
-                      "Four benchmark scenarios for the controls team: RMS tracking error 0.30–0.42 m in hover, 1.0 m over a 1.34 km multi-regime flight.",
-                      "Dual-stream RGB + thermal YOLOv8 perception prototype."],
-             stack="matlab · simulink · simscape multibody · a* · yolov8"),
+        dict(diagram="assets/img/pp_window_3d.png", src="MATLAB output", fig="FIG.05 · 3D A* reference through two walls, coloured by planned speed", meta=["TUM × MathWorks", "Software Lab", "my part: path planning"], status="03/2026 – 12/2026",
+             title="3D path planning for an alpine rescue VTOL",
+             text="The team built a compound VTOL in Simscape Multibody. I own the path planning: from start, goal and obstacle map to a flyable [X, Y, Z, V] reference that the flight controller follows.",
+             bullets=["26-direction 3D A* on a voxel grid with a continuous clearance guarantee (d_safe = 1.5 m, exact box distance).",
+                      "String pulling, arc fillets that keep the clearance, and a curvature-limited speed profile that brakes before turns and stops at the goal.",
+                      "Planning in 8.5 ms (median) on a 30 × 30 × 15 m arena and 1.16 s for a 1.34 km corridor; closed-loop RMS tracking 0.30–0.42 m in hover scenarios.",
+                      "Live planner with Kalman tracking of moving obstacles and 1 Hz replanning: 20/20 goals in random worlds, no collisions."],
+             stack="matlab · simulink · simscape multibody · 3d a* · kalman tracking · lqi integration"),
+        dict(diagram="assets/img/pp_rgb_lwir_streams.png", src="dual-stream prototype", fig="FIG.06 · parallel YOLOv8 on RGB and thermal (LWIR) streams", meta=["TUM × MathWorks", "Software Lab", "my part: perception"], status="03/2026 – 12/2026",
+             title="Finding people in snow, fog and darkness",
+             text="A colour camera loses contrast over snow and at night; body heat does not. I designed the sensor concept and built the detection prototype that turns camera frames into a target position for the planner.",
+             bullets=["Sensor concept and placement: LWIR thermal and RGB cameras on the lower fuselage centreline, GNSS/IMU for pose, optional LiDAR.",
+                      "Dual-stream YOLOv8 detection in MATLAB with boxes and pixel centres per target (thermal detection confidence 0.93 in the example).",
+                      "Geolocalization from pixel centre and drone pose to a map coordinate, designed as the planner's goal input (link not yet closed)."],
+             stack="matlab · yolov8 · computer vision · lwir thermal · sensor fusion"),
     ],
     ch_code=("CH.02", "Open-source code", "verified against theory"),
     code=[
+        ("vtol-sar-path-planning-perception", "VTOL path planning & perception", "My part of the TUM × MathWorks Software Lab: 3D A*, clearance-safe smoothing, speed profiles, live replanning and RGB + thermal YOLOv8 detection.", "matlab · simulink · a* · yolov8"),
         ("rotating-beam-state-estimation", "Rotating beam state estimation", "Modal beam and sensor model, particle filter, EKF, UKF and EnKF, 8 scenarios × 10 Monte Carlo runs and a sensor placement study.", "python · particle filter · ukf · structural dynamics"),
         ("fem2d-plane-stress", "2D FEM solver", "Q4 plane-stress solver written from scratch. Passes the patch test and converges to Timoshenko beam theory (0.4 % error).", "python · numpy · scipy · fem"),
         ("crashbox-uq-monte-carlo", "Crash box UQ", "Monte Carlo and Latin Hypercube sampling, FOSM, failure probability and Sobol indices on an analytical crash box model.", "python · uq · sobol"),
@@ -103,7 +111,7 @@ DE = dict(
     cv=("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.pdf", "CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf"),
     hero_panel=("ABB.01 · Q4-Kragbalken, Biegespannung", "live", "handgeschriebenes Canvas, ohne Bibliothek", "Sitzung"),
     console=("Meine Arbeit, live", "ABB.01 · Windturbinenblatt mit einem MEMS-Sensor: Partikelfilter vs. Wahrheit", "TUM × Wölfel Group · ein MEMS-Sensor",
-             "ABB.02 · VTOL-Drohne: A*-Plan vs. geflogenes Mehrkörpermodell", "Abbildung 1, links: Ein Rotorblatt trägt einen einzigen MEMS-Sensor; mein Bootstrap-Partikelfilter rekonstruiert daraus Rotorwinkel und Blattbiegung, ausgehend von unbekannter Phase. Rechts: ein 1,34 km langer Korridor, mit 3D-A* geplant und vom Simscape-Multibody-Modell in Schwebeflug, Transition und Reiseflug geflogen. Beide Diagramme spielen meine eigenen Simulationsergebnisse ab."),
+             "ABB.02 · meine 3D-A*-Referenz, geflogen vom Mehrkörpermodell", "Abbildung 1, links: Ein Rotorblatt trägt einen einzigen MEMS-Sensor; mein Bootstrap-Partikelfilter rekonstruiert daraus Rotorwinkel und Blattbiegung, ausgehend von unbekannter Phase. Rechts: ein 1,34 km langer Korridor, mit 3D-A* geplant und vom Simscape-Multibody-Modell in Schwebeflug, Transition und Reiseflug geflogen. Beide Diagramme spielen meine eigenen Simulationsergebnisse ab."),
     metrics=[("~80 %", "der Fabriklayout-Erstellung bei Krones automatisiert"), ("1,5", "Bachelorarbeit: UQ von Crashboxen bei AUDI"),
              ("1,0", "Modelling and Simulation (B.Sc.)"), ("4", "Industriepartner: AUDI, Krones, Wölfel, MathWorks")],
     ch_work=("KAP.01", "Ausgewählte Projekte", "von Anfang bis Ende umgesetzt"),
@@ -130,17 +138,25 @@ DE = dict(
                       "Nachweis, dass der Partikelfilter bei 25 Hz Abtastung kollabiert (ESS < 1 %), EKF und UKF dagegen genau bleiben, und dass eine vertikale Rotorachse für jeden Filter unbeobachtbar ist.",
                       "Studie zur Sensorposition: optimal bei 0,7–0,8 L."],
              stack="ukf · partikelfilter · sensorfusion · strukturdynamik · python"),
-        dict(diagram="assets/img/vtol_minefield.png", src="MATLAB-Ausgabe", fig="ABB.05 · 3D-A* durch 36 Hindernisse, mit LQI-Regelung geflogen", meta=["TUM × MathWorks", "Software Lab"], status="seit 03/2026",
-             title="Simulation und Pfadplanung für eine alpine Rettungsdrohne",
-             text="Simulationsframework für eine VTOL-Such- und Rettungsdrohne in MATLAB, Simulink und Simscape Multibody, entwickelt mit MathWorks.",
-             bullets=["Gestörtes RTK-GNSS mit Gaußschem Rauschen und 100 ms Totzeit modelliert.",
-                      "3D-A*-Planer mit Hindernisabstand, Bogenverrundung und vorausschauendem Bremsen, integriert mit gain-scheduled LQI-Regelung am Mehrkörpermodell.",
-                      "Vier Benchmark-Szenarien für das Regelungsteam: RMS-Folgefehler 0,30–0,42 m im Schwebeflug, 1,0 m über 1,34 km Mehrphasenflug.",
-                      "Prototyp einer RGB- und Thermal-YOLOv8-Wahrnehmung."],
-             stack="matlab · simulink · simscape multibody · a* · yolov8"),
+        dict(diagram="assets/img/pp_window_3d.png", src="MATLAB-Ausgabe", fig="ABB.05 · 3D-A*-Referenz durch zwei Wände, eingefärbt nach Sollgeschwindigkeit", meta=["TUM × MathWorks", "Software Lab", "mein Teil: Pfadplanung"], status="03/2026 – 12/2026",
+             title="3D-Pfadplanung für eine alpine Rettungsdrohne (VTOL)",
+             text="Das Team hat eine Compound-VTOL in Simscape Multibody aufgebaut. Mein Teil ist die Pfadplanung: von Start, Ziel und Hinderniskarte zu einer fliegbaren [X, Y, Z, V]-Referenz für den Flugregler.",
+             bullets=["3D-A* mit 26 Richtungen auf einem Voxelgitter und kontinuierlicher Abstandsgarantie (d_safe = 1,5 m, exakter Quaderabstand).",
+                      "String Pulling, Bogenverrundung mit eingehaltenem Abstand und krümmungsbegrenztes Geschwindigkeitsprofil, das vor Kurven bremst und am Ziel stoppt.",
+                      "Planung in 8,5 ms (Median) auf 30 × 30 × 15 m und 1,16 s für einen 1,34-km-Korridor; RMS-Folgefehler im geschlossenen Regelkreis 0,30–0,42 m im Schwebeflug.",
+                      "Live-Planer mit Kalman-Tracking bewegter Hindernisse und 1-Hz-Neuplanung: 20/20 Ziele in Zufallswelten, keine Kollisionen."],
+             stack="matlab · simulink · simscape multibody · 3d-a* · kalman-tracking · lqi-integration"),
+        dict(diagram="assets/img/pp_rgb_lwir_streams.png", src="Dual-Stream-Prototyp", fig="ABB.06 · parallele YOLOv8-Detektion auf RGB- und Thermalbild (LWIR)", meta=["TUM × MathWorks", "Software Lab", "mein Teil: Wahrnehmung"], status="03/2026 – 12/2026",
+             title="Personen in Schnee, Nebel und Dunkelheit finden",
+             text="Eine Farbkamera verliert über Schnee und nachts den Kontrast, Körperwärme nicht. Ich habe das Sensorkonzept entworfen und den Detektionsprototyp gebaut, der aus Kamerabildern eine Zielposition für den Planer macht.",
+             bullets=["Sensorkonzept und Platzierung: LWIR-Thermal- und RGB-Kamera an der Rumpfunterseite, GNSS/IMU für die Lage, optional LiDAR.",
+                      "Dual-Stream-YOLOv8-Detektion in MATLAB mit Boxen und Pixelzentren je Ziel (Thermal-Konfidenz 0,93 im Beispiel).",
+                      "Geolokalisierung aus Pixelzentrum und Drohnenlage zu einer Kartenkoordinate, ausgelegt als Zieleingabe des Planers (Kopplung noch offen)."],
+             stack="matlab · yolov8 · computer vision · lwir-thermal · sensorfusion"),
     ],
     ch_code=("KAP.02", "Open-Source-Code", "gegen Theorie verifiziert"),
     code=[
+        ("vtol-sar-path-planning-perception", "VTOL-Pfadplanung & Wahrnehmung", "Mein Teil des TUM × MathWorks Software Labs: 3D-A*, abstandssichere Glättung, Geschwindigkeitsprofile, Live-Neuplanung und RGB- und Thermal-YOLOv8-Detektion.", "matlab · simulink · a* · yolov8"),
         ("rotating-beam-state-estimation", "Zustandsschätzung am rotierenden Balken", "Modales Balken- und Sensormodell, Partikelfilter, EKF, UKF und EnKF, 8 Szenarien × 10 Monte-Carlo-Läufe und eine Studie zur Sensorposition.", "python · partikelfilter · ukf · strukturdynamik"),
         ("fem2d-plane-stress", "2D-FEM-Solver", "Selbst entwickelter Q4-Solver für den ebenen Spannungszustand. Besteht den Patch-Test und konvergiert gegen die Timoshenko-Balkentheorie (0,4 % Abweichung).", "python · numpy · scipy · fem"),
         ("crashbox-uq-monte-carlo", "UQ einer Crashbox", "Monte-Carlo- und Latin-Hypercube-Sampling, FOSM, Versagenswahrscheinlichkeit und Sobol-Indizes an einem analytischen Crashbox-Modell.", "python · uq · sobol"),
@@ -254,7 +270,7 @@ def page(L):
   <p class="console-title">▶ {e(L['console'][0])}</p>
   <div class="console-grid">
     {panel("beamreal", L['console'][1], "● real data", L['console'][2], '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>')}
-    {panel("flight", L['console'][3], "● real data", "Simscape Multibody · LQI control", "TUM × MathWorks")}
+    {panel("flight", L['console'][3], "● real data", "path planning & perception: my part", '<a href="https://github.com/aliayanlakhani/vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>')}
   </div>
   <p class="console-cap">{e(L['console'][4])}</p>
 </section>
@@ -272,6 +288,7 @@ def page(L):
 </main>
 <footer class="wrap foot"><span>© 2026 Ali Ayan Lakhani · München</span><span>{e(L['foot'])}</span></footer>
 <script src="assets/data/showcase.js"></script>
+<script src="assets/data/vtol_mesh.js"></script>
 <script src="assets/diagrams.js"></script>
 <script>
 document.querySelectorAll('.nav nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
