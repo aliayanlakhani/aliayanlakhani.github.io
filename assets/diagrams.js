@@ -2,7 +2,15 @@
    Each <canvas data-diagram="name"> gets an animation; animations pause when off-screen
    and render a single static frame if the user prefers reduced motion. */
 (() => {
-  const INK = "#e6edf3", MUTED = "#7d8a99", LINE = "#223040", ACCENT = "#4cc2ff", HOT = "#ff8a3d", GOOD = "#3ddc97";
+  let INK, MUTED, LINE, ACCENT, HOT, GOOD, ARGB, TH = {};
+  function applyTheme() {
+    const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim();
+    INK = v("--ink"); MUTED = v("--muted"); LINE = v("--line2"); ACCENT = v("--accent"); HOT = v("--hot"); GOOD = ACCENT; ARGB = v("--accent-rgb");
+    TH = { solid: v("--c-solid"), grid: v("--c-grid"), dim: v("--c-dim"), box: v("--c-box"), strip: v("--c-strip"), mid: v("--c-mid"),
+           onAccent: v("--on-accent"), shadow: v("--c-shadow"), base: v("--c-base").split(",").map(Number), body: v("--c-body").split(",").map(Number) };
+  }
+  applyTheme();
+  const A = (a) => `rgba(${ARGB},${a})`;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const mono = (s) => `${(s * 1.2).toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
 
@@ -16,8 +24,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   function stressColor(s) { // s in [-1,1] -> blue / white / orange
     const a = Math.min(1, Math.abs(s));
-    const [r, g, b] = s < 0 ? [76, 194, 255] : [255, 138, 61];
-    return `rgb(${lerp(28, r, a) | 0},${lerp(38, g, a) | 0},${lerp(50, b, a) | 0})`;
+    const [r, g, b] = s < 0 ? ARGB.split(",").map(Number) : [230, 120, 50];
+    return `rgb(${lerp(TH.base[0], r, a) | 0},${lerp(TH.base[1], g, a) | 0},${lerp(TH.base[2], b, a) | 0})`;
   }
   function axes(c, x, y, w, h, xl, yl) {
     c.strokeStyle = MUTED; c.lineWidth = 1; c.beginPath();
@@ -42,13 +50,13 @@
       const slope = (x) => amp * (6 * x - 3 * x * x) / 2 / L;
       const node = (i, j) => { const xi = i / nx, yy = (j / ny - 0.5) * H, th = Math.atan(slope(xi));
         return [x0 + xi * L - yy * Math.sin(th), y0 + H / 2 + yy * Math.cos(th) + v(xi)]; };
-      c.fillStyle = "#3a4756"; c.fillRect(x0 - 14, y0 - 22, 14, H + 44);
+      c.fillStyle = TH.solid; c.fillRect(x0 - 14, y0 - 22, 14, H + 44);
       c.strokeStyle = MUTED; for (let k = -2; k < 9; k++) { c.beginPath(); c.moveTo(x0 - 14, y0 - 22 + k * 9); c.lineTo(x0 - 24, y0 - 12 + k * 9); c.stroke(); }
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
         const p = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)];
         const s = -Math.sign(amp) * (1 - (i + 0.5) / nx) * ((j + 0.5) / ny - 0.5) * 2 * Math.min(1, Math.abs(amp) / (h * 0.2)) * 1.6;
         c.beginPath(); p.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath();
-        c.fillStyle = stressColor(s); c.fill(); c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = .6; c.stroke();
+        c.fillStyle = stressColor(s); c.fill(); c.strokeStyle = TH.shadow; c.lineWidth = .6; c.stroke();
       }
       const [tx, ty] = node(nx, ny / 2);
       c.strokeStyle = HOT; c.lineWidth = 2; c.beginPath(); c.moveTo(tx + 26, ty - Math.sign(amp || 1) * 34); c.lineTo(tx + 26, ty); c.stroke();
@@ -116,7 +124,7 @@
       const px = w * 0.44, py = 18, pw = w * 0.52, ph = h - 64;
       axes(c, px, py, pw, ph, "time", "θ [rad]");
       const Y = (a) => py + ph / 2 - a / 1.4 * (ph / 2 - 6), X = (i) => px + i / 360 * pw;
-      c.fillStyle = "rgba(76,194,255,.12)"; c.beginPath();
+      c.fillStyle = A(.12); c.beginPath();
       hist.forEach(([, e, s], i) => (i ? c.lineTo : c.moveTo).call(c, X(i), Y(e + 2 * s)));
       for (let i = hist.length - 1; i >= 0; i--) c.lineTo(X(i), Y(hist[i][1] - 2 * hist[i][2])); c.fill();
       for (const [idx, col, dash] of [[0, INK, []], [1, ACCENT, [4, 3]]]) {
@@ -137,7 +145,7 @@
       const cyc = (t % 7) / 5.5, u = Math.min(1, cyc); // crush progress
       const bx = w * 0.12, bw = Math.min(70, w * 0.12), base = h - 30, L0 = h - 80, L = L0 * (1 - 0.7 * u);
       const folds = 9, foldH = L0 / folds, crushed = u * 0.7 * L0, nf = crushed / (foldH * 0.75);
-      c.fillStyle = "#3a4756"; c.fillRect(bx - 20, base, bw + 40, 8);
+      c.fillStyle = TH.solid; c.fillRect(bx - 20, base, bw + 40, 8);
       const top = base - L;
       c.fillStyle = INK; c.fillRect(bx - 26, top - 14, bw + 52, 12);
       c.fillStyle = HOT; c.font = mono(10); c.fillText("v₀ = 15 km/h", bx - 26, top - 20);
@@ -151,7 +159,7 @@
       const px = w * 0.46, py = 18, pw = w * 0.5, ph = h - 64;
       axes(c, px, py, pw, ph, "displacement", "force");
       const F = (s) => s < 0.04 ? s / 0.04 * 1.0 : 0.55 + 0.12 * Math.sin(s * 2 * Math.PI * 6.5) * Math.exp(-0.3 * s);
-      c.strokeStyle = "rgba(76,194,255,.15)"; c.fillStyle = "rgba(76,194,255,.08)"; c.beginPath(); c.moveTo(px, py + ph);
+      c.strokeStyle = A(.15); c.fillStyle = A(.08); c.beginPath(); c.moveTo(px, py + ph);
       const N = 200; for (let i = 0; i <= N * u; i++) { const s = i / N; c.lineTo(px + s * pw, py + ph - F(s) * (ph - 10)); }
       c.lineTo(px + u * pw, py + ph); c.fill();
       c.strokeStyle = ACCENT; c.lineWidth = 1.8; c.beginPath();
@@ -161,7 +169,7 @@
       c.fillStyle = HOT; c.fillText("mean crush force", px + pw - 140, py + 12);
       c.strokeStyle = ACCENT; c.lineWidth = 1.8; c.beginPath(); c.moveTo(px + pw - 168, py + 26); c.lineTo(px + pw - 146, py + 26); c.stroke(); c.lineWidth = 1;
       c.fillStyle = ACCENT; c.fillText("crush force", px + pw - 140, py + 30);
-      c.fillStyle = "rgba(76,194,255,.9)"; c.fillText("absorbed energy", px + 12, py + ph - 8);
+      c.fillStyle = A(.9); c.fillText("absorbed energy", px + 12, py + ph - 8);
       readout(c, 16, h - 6 - 15, [["crush", (u * 100).toFixed(0) + " %"]]);
     };
   }
@@ -174,25 +182,25 @@
       w: .12 + rnd(i + 3) * .08, h: .12 + rnd(i + 5) * .06, r: [0, 90, 180, 270][i % 4], conf: (.86 + rnd(i + 7) * .13).toFixed(2), cls: ["filler", "labeler", "conveyor"][i % 3] }));
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
-      c.strokeStyle = "#151e28"; for (let x = 0; x < w; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      c.strokeStyle = TH.grid; for (let x = 0; x < w; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
       for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
       const scan = ((t * 0.18) % 1.25) * w;
-      c.strokeStyle = "#64748b"; c.lineWidth = 1;
+      c.strokeStyle = MUTED; c.lineWidth = 1;
       for (let k = 0; k < 2; k++) { c.beginPath(); c.moveTo(w * .03, h * (.4 + k * .28)); c.lineTo(w * .97, h * (.4 + k * .28)); c.stroke(); }
       items.forEach((it) => {
         const X = it.x * w, Y = it.y * h, W = it.w * w, H = it.h * h;
         c.save(); c.translate(X + W / 2, Y + H / 2); c.rotate(it.r * Math.PI / 180);
-        c.strokeStyle = "#6b7c8f"; c.strokeRect(-W / 2.4, -H / 2.4, W / 1.2, H / 1.2);
+        c.strokeStyle = TH.dim; c.strokeRect(-W / 2.4, -H / 2.4, W / 1.2, H / 1.2);
         c.beginPath(); c.arc(0, 0, Math.min(W, H) / 5, 0, 7); c.moveTo(-W / 2.4, 0); c.lineTo(W / 2.4, 0); c.stroke(); c.restore();
         if (scan > X + W) {
           c.strokeStyle = ACCENT; c.lineWidth = 1.6; c.strokeRect(X - 3, Y - 3, W + 6, H + 6); c.lineWidth = 1;
           c.fillStyle = ACCENT; const lab = `${it.cls} ${it.conf} · ${it.r}°`; c.font = mono(9.5);
-          const tw = c.measureText(lab).width + 8; c.fillRect(X - 3, Y - 17, tw, 14); c.fillStyle = "#04121c"; c.fillText(lab, X + 1, Y - 6);
+          const tw = c.measureText(lab).width + 8; c.fillRect(X - 3, Y - 17, tw, 14); c.fillStyle = TH.onAccent; c.fillText(lab, X + 1, Y - 6);
         }
       });
-      c.fillStyle = "rgba(76,194,255,.10)"; c.fillRect(scan - 30, 0, 30, h); c.strokeStyle = ACCENT; c.beginPath(); c.moveTo(scan, 0); c.lineTo(scan, h); c.stroke();
+      c.fillStyle = A(.10); c.fillRect(scan - 30, 0, 30, h); c.strokeStyle = ACCENT; c.beginPath(); c.moveTo(scan, 0); c.lineTo(scan, h); c.stroke();
       const found = items.filter((it) => scan > (it.x + it.w) * w).length;
-      c.fillStyle = "rgba(10,15,21,.92)"; c.fillRect(w - 250, h - 50, 242, 44);
+      c.fillStyle = TH.box; c.fillRect(w - 250, h - 50, 242, 44);
       readout(c, w - 242, h - 32, [["detections", `${found} / ${items.length}`], ["pipeline", "classical + DL"]]);
     };
   }
@@ -216,13 +224,13 @@
 
       // turbine
       const R = Math.min(h * 0.36, w * 0.15), cx = R + 28, cy = R + 30, base = h - 26;
-      c.fillStyle = "#2a3542"; c.fillRect(cx - 40, base, 80, 3);
-      c.fillStyle = "#3a4756"; c.beginPath(); c.moveTo(cx - 7, base); c.lineTo(cx - 3, cy + 6); c.lineTo(cx + 3, cy + 6); c.lineTo(cx + 7, base); c.fill();
-      c.fillStyle = "rgba(76,194,255,.10)"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R * 1.04, -aH - 2 * sd - Math.PI / 2, -aH + 2 * sd - Math.PI / 2); c.fill();
+      c.fillStyle = TH.strip; c.fillRect(cx - 40, base, 80, 3);
+      c.fillStyle = TH.solid; c.beginPath(); c.moveTo(cx - 7, base); c.lineTo(cx - 3, cy + 6); c.lineTo(cx + 3, cy + 6); c.lineTo(cx + 7, base); c.fill();
+      c.fillStyle = A(.10); c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R * 1.04, -aH - 2 * sd - Math.PI / 2, -aH + 2 * sd - Math.PI / 2); c.fill();
       for (let b = 0; b < 3; b++) {
         const ang = a + b * 2 * Math.PI / 3 + Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang);
         const bend = b === 0 ? q / 25 * R * 0.08 : 0;           // sensor blade: recorded bending, scaled for visibility
-        c.fillStyle = b === 0 ? INK : "#6b7c8f"; c.beginPath();
+        c.fillStyle = b === 0 ? INK : TH.dim; c.beginPath();
         const pts = [[0.08, 0.06], [0.25, 0.085], [1.0, 0.02], [1.0, -0.005], [0.25, -0.04], [0.08, -0.04]];
         pts.forEach(([r, wd], i) => { const off = wd * R + bend * r * r; const x = cx + r * R * ca - off * sa, y = cy - r * R * sa - off * ca; i ? c.lineTo(x, y) : c.moveTo(x, y); });
         c.closePath(); c.fill();
@@ -231,7 +239,7 @@
       }
       c.strokeStyle = ACCENT; c.setLineDash([4, 3]); c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx, cy);
       c.lineTo(cx + R * 1.08 * Math.cos(aH + Math.PI / 2), cy - R * 1.08 * Math.sin(aH + Math.PI / 2)); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
-      c.fillStyle = "#56687c"; c.beginPath(); c.ellipse(cx + 9, cy, 13, 7, 0, 0, 7); c.fill();
+      c.fillStyle = TH.mid; c.beginPath(); c.ellipse(cx + 9, cy, 13, 7, 0, 0, 7); c.fill();
       c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill();
       const err = Math.abs(((aH - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
       readout(c, 12, 16, [["t", D.t[k].toFixed(1) + " s"], ["ψ error", err.toFixed(2) + "°"]]);
@@ -242,7 +250,7 @@
       axes(c, px, py, pw, ph, "last 5 s", "blade bending [mm]");
       const WIN = 250, i0 = Math.max(0, Math.floor(fi) - WIN), X = (i) => px + (i - Math.max(0, fi - WIN)) / WIN * pw, Y = (v) => py + ph - (v - qmin) / (qmax - qmin) * ph;
       c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip();
-      c.fillStyle = "rgba(76,194,255,.14)"; c.beginPath();
+      c.fillStyle = A(.14); c.beginPath();
       for (let i = i0; i <= k; i++) (i > i0 ? c.lineTo : c.moveTo).call(c, X(i), Y(D.q_hat[i] + 2 * D.q_std[i]));
       for (let i = k; i >= i0; i--) c.lineTo(X(i), Y(D.q_hat[i] - 2 * D.q_std[i])); c.fill();
       for (const [arr, col, dash] of [[D.q, INK, []], [D.q_hat, ACCENT, [4, 2]]]) {
@@ -285,19 +293,35 @@
         tris.push([a, b, d, (a[2] + b[2] + d[2]) / 3, shade(lam)]);
       }
     };
-    const body = (l) => { const g = 120 + 120 * l | 0; return `rgb(${g - 18},${g - 10},${g})`; };
-    const prop = (l) => `rgba(76,194,255,${0.55 + 0.35 * l})`;
+    const body = (l) => { const [b0, b1] = TH.body, g = b0 + b1 * l | 0; return `rgb(${g - 14},${g - 8},${g})`; };
+    const prop = (l) => `rgba(${ARGB},${0.55 + 0.35 * l})`;
     add("fuselage", (p) => p, body);
     add("nacelle", (p) => p, body);
-    for (const part of ["secondaryrotor_top", "secondaryrotor_bot"])            // nose propeller, spins about the x axis
-      add(part, ([x, y, z]) => { const cR = Math.cos(rotorAng * 1.7), sR = Math.sin(rotorAng * 1.7); return [x, cR * y - sR * z, sR * y + cR * z]; }, prop);
-    for (const k of [0, 1])                                                       // main lift rotor, two blades, spins about z
-      add("primaryrotor", ([x, y, z]) => { const a = rotorAng + k * Math.PI, cR = Math.cos(a), sR = Math.sin(a); return [cR * x - sR * y, sR * x + cR * y, z + 0.17]; }, prop);
+    const poly = (pts, shade) => {
+      const w = pts.map((p) => view(rot(p, att.yaw, att.pitch, att.roll)));
+      for (let i = 1; i < w.length - 1; i++) tris.push([w[0], w[i], w[i + 1], (w[0][2] + w[i][2] + w[i + 1][2]) / 3, shade]);
+    };
+    const disc = (cx0, cy0, cz0, r, axis, shade) => { if (wire) return; const pts = [];
+      for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * Math.PI, u = r * Math.cos(a), v = r * Math.sin(a);
+        pts.push(axis === "z" ? [cx0 + u, cy0 + v, cz0] : [cx0, cy0 + u, cz0 + v]); } poly(pts, shade); };
+    const blade = (p0, dir, len, wid, nrm, shade) => {
+      const e = [p0[0] + dir[0] * len, p0[1] + dir[1] * len, p0[2] + dir[2] * len];
+      poly([[p0[0] + nrm[0] * wid, p0[1] + nrm[1] * wid, p0[2] + nrm[2] * wid], [e[0] + nrm[0] * wid * .6, e[1] + nrm[1] * wid * .6, e[2] + nrm[2] * wid * .6],
+            [e[0] - nrm[0] * wid * .6, e[1] - nrm[1] * wid * .6, e[2] - nrm[2] * wid * .6], [p0[0] - nrm[0] * wid, p0[1] - nrm[1] * wid, p0[2] - nrm[2] * wid]], shade);
+    };
+    const dark = body(0.15), discCol = A(0.05), bladeCol = A(0.85);
+    poly([[-0.006, -0.006, 0.09], [0.006, -0.006, 0.09], [0.006, 0.006, 0.175], [-0.006, 0.006, 0.175]], dark);
+    disc(0, 0, 0.175, 0.5, "z", discCol);
+    for (const k of [0, 1]) { const a = rotorAng + k * Math.PI, d = [Math.cos(a), Math.sin(a), 0], n = [-Math.sin(a), Math.cos(a), 0];
+      blade([0, 0, 0.176], d, 0.5, 0.018, n, bladeCol); }
+    disc(0.245, 0, 0.0, 0.14, "x", discCol);
+    for (const k of [0, 1]) { const a = rotorAng * 1.7 + k * Math.PI, d = [0, Math.cos(a), Math.sin(a)], n = [0, -Math.sin(a), Math.cos(a)];
+      blade([0.246, 0, 0], d, 0.14, 0.012, n, bladeCol); }
     tris.sort((p, q) => p[3] - q[3]);
     if (wire) {
       c.lineWidth = 0.6;
       for (const [a, b, d, z] of tris) {
-        c.strokeStyle = `rgba(76,194,255,${(0.10 + 0.28 * Math.max(0, Math.min(1, 0.5 + z))).toFixed(3)})`; c.beginPath();
+        c.strokeStyle = `rgba(${ARGB},${(0.10 + 0.28 * Math.max(0, Math.min(1, 0.5 + z))).toFixed(3)})`; c.beginPath();
         c.moveTo(cx + a[0] * scale, cy - a[1] * scale); c.lineTo(cx + b[0] * scale, cy - b[1] * scale); c.lineTo(cx + d[0] * scale, cy - d[1] * scale); c.closePath(); c.stroke();
       }
       return;
@@ -342,7 +366,7 @@
       pitchS += (-gamma * 0.8 - pitchS) * 0.1;
       const ox = split + (w - split) / 2, oy = h * 0.46, sc = Math.min(w - split, h) * 0.78;
       c.strokeStyle = LINE; c.beginPath(); c.moveTo(split + 6, py); c.lineTo(split + 6, h - 12); c.stroke();
-      c.fillStyle = "rgba(255,255,255,.05)"; c.beginPath(); c.ellipse(ox, h - 46, sc * 0.33, 7, 0, 0, 7); c.fill();
+      c.fillStyle = TH.shadow; c.beginPath(); c.ellipse(ox, h - 46, sc * 0.33, 7, 0, 0, 7); c.fill();
       renderVTOL(c, ox, oy, sc, { yaw: 0, pitch: pitchS, roll: 0 }, -2.3 + 0.25 * Math.sin(t * 0.2), 0.42, t * 9);
       readout(c, split + 18, h - 44, [["regime", names[reg]], ["speed", `${v.toFixed(1)} m/s`], ["track error", `${sampleAt(S.err, fi).toFixed(2)} m`]]);
       c.fillStyle = MUTED; c.font = mono(9); c.fillText("team airframe geometry (STEP)", split + 18, py + 10);
@@ -354,7 +378,7 @@
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
       const az = (t * 0.22) % (2 * Math.PI), cx = w / 2, cy = h * 0.5, sc = Math.min(w, h) * 1.05;
-      c.strokeStyle = "rgba(76,194,255,.10)"; c.lineWidth = 1;
+      c.strokeStyle = A(.10); c.lineWidth = 1;
       for (let r = 1; r <= 3; r++) { c.beginPath(); c.ellipse(cx, h * 0.78, sc * 0.16 * r, sc * 0.035 * r, 0, 0, 7); c.stroke(); }
       renderVTOL(c, cx, cy, sc, { yaw: 0, pitch: 0.04 * Math.sin(t * 0.7), roll: 0.05 * Math.sin(t * 0.5) }, az, 0.38, t * 6, true);
       c.font = mono(9.5); c.fillStyle = MUTED;
@@ -404,6 +428,7 @@
     new IntersectionObserver(([e]) => { const was = st.visible; st.visible = e.isIntersecting; if (st.visible && !was) { st.last = 0; requestAnimationFrame(tick); } }, { threshold: 0.05 }).observe(cv);
     players.push(() => { st.frame = make(cv); st.frame(st.t); });
   });
+  window.__retheme = () => { applyTheme(); players.forEach((re) => re()); };
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => players.forEach((re) => re()), 150); });
 
   // Clock in hero readout

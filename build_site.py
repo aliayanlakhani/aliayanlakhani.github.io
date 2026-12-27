@@ -239,7 +239,7 @@ def page(L):
 <html lang="{L['lang']}">
 <head>
 <meta charset="UTF-8">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');try{{const s=new URLSearchParams(location.search).get('theme')||localStorage.getItem('theme');if(s)document.documentElement.dataset.theme=s}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(L['title'])}</title>
 <meta name="description" content="{e(L['desc'])}">
@@ -252,7 +252,7 @@ def page(L):
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <link rel="apple-touch-icon" href="assets/icon.svg">
-<meta name="theme-color" content="#0a0f15">
+<meta name="theme-color" content="#0b0f14">
 <link rel="stylesheet" href="assets/main.css">
 </head>
 <body>
@@ -260,6 +260,7 @@ def page(L):
   <a href="#top" class="brand"><img src="assets/icon.svg" alt="" width="22" height="22">ALI AYAN LAKHANI <i>/ COMPUTATIONAL MECHANICS</i></a>
   <nav>{nav}</nav>
   <div class="lang">{lang}</div>
+  <button class="theme" id="themeBtn" aria-label="Switch between dark and light theme" title="Dark / light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('open')">☰</button>
 </div></header>
 
@@ -312,6 +313,7 @@ document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 const rl=[...document.querySelectorAll('.rail a')];
 const ro=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{rl.forEach(a=>a.classList.toggle('on',a.dataset.i===x.target.dataset.rail))}}}}),{{rootMargin:'-45% 0px -50% 0px'}});
 document.querySelectorAll('[data-rail]').forEach(s=>ro.observe(s));
+document.getElementById('themeBtn').onclick=()=>{{const d=document.documentElement,n=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=n;try{{localStorage.setItem('theme',n)}}catch(e){{}}window.__retheme&&window.__retheme()}};
 const tilt=document.querySelector('.tilt');
 const onScroll=()=>{{if(!tilt)return;const r=tilt.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*0.9)));tilt.style.transform=`perspective(1400px) rotateX(${{(1-p)*14}}deg) scale(${{0.94+0.06*p}})`;}};
 addEventListener('scroll',onScroll,{{passive:true}});onScroll();
