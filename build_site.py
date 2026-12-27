@@ -2,254 +2,263 @@
 
 Edit the content below and run:  python build_site.py
 Files are written as UTF-8, so umlauts (ä, ö, ü, ß) display correctly.
+Diagrams live in assets/diagrams.js and are referenced by name (fem, montecarlo, estimator, crash, vision).
 """
-from html import escape
+from html import escape as e
 
 GH = "https://github.com/aliayanlakhani/"
+LI = "https://www.linkedin.com/in/ali-ayan-lakhani"
+MAIL = "aliayanlakhani@gmail.com"
 
-EN = {
-    "file": "index.html", "lang": "en", "other": ("DE", "de.html"),
-    "title": "Ali Ayan Lakhani | Computational Mechanics, CAE & Simulation",
-    "desc": "Ali Ayan Lakhani, M.Sc. Computational Mechanics student at TUM. CAE crash simulation (AUDI), uncertainty quantification, state estimation and computer vision (Krones).",
-    "nav": ["Profile", "Experience", "Education", "Projects", "Skills", "Contact"],
-    "role": "M.Sc. Computational Mechanics Student, Technical University of Munich",
-    "summary": "Engineer with industry experience in CAE crash and structural simulation at AUDI AG and in computer vision at Krones AG. I combine FEM, uncertainty quantification and state estimation with solid programming in Python, MATLAB and C/C++.",
-    "cv": [("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf"), ("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx")],
-    "contact_btn": "Contact me",
-    "quick_title": "At a glance",
-    "quick": [("Looking for", "Working student, internship, master thesis"), ("Field", "Computational Mechanics, CAE, Simulation"),
-              ("Location", "Munich, Germany"), ("Languages", "English C1, German A2"), ("Email", '<a href="mailto:aliayanlakhani@gmail.com">aliayanlakhani@gmail.com</a>')],
-    "highlights": [("AUDI AG", "CAE internship and B.Sc. thesis"), ("Krones AG", "Working student, AI / computer vision"),
-                   ("~80 %", "of factory layout generation automated"), ("1.5", "B.Sc. thesis grade (German scale)")],
-    "h_profile": "Profile",
-    "profile": [
-        "I studied Mechatronic Systems Engineering at Rhine-Waal University with a focus on simulation. My best results were in Modelling and Simulation (1.0), the Finite Element Method (1.3) and Multibody Dynamics (1.3).",
-        "At AUDI in Neckarsulm I worked in crash and structural simulation, first as an intern on body structures for the A4/A5 (B10) and A7 (C9), then with my bachelor thesis on uncertainty quantification of crash boxes. Today I study Computational Mechanics at TUM and work at Krones on computer vision for engineering drawings.",
+EN = dict(
+    file="index.html", lang="en", other=("DE", "de.html"),
+    title="Ali Ayan Lakhani · Computational Mechanics, CAE & Simulation",
+    desc="Ali Ayan Lakhani, M.Sc. Computational Mechanics student at TUM. CAE crash simulation and uncertainty quantification (AUDI), computer vision (Krones), nonlinear state estimation.",
+    nav=[("work", "Work"), ("code", "Code"), ("experience", "Experience"), ("skills", "Skills"), ("contact", "Contact")],
+    kicker="M.Sc. Computational Mechanics · TUM · Munich",
+    claim="I turn mechanics into reliable numbers: crash simulation, uncertainty quantification and state estimation.",
+    lead="Simulation engineer in training with industry experience at AUDI AG (CAE crash simulation) and Krones AG (computer vision). I build the model, write the code that runs it, and check whether the answer can be trusted.",
+    creds="AUDI · Krones · Wölfel · MathWorks  |  B.Sc. thesis 1.5  |  B.Sc. Mechatronics (Simulation)",
+    cv=("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf", "Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx"),
+    hero_panel=("FIG.01 · Q4 cantilever, bending stress", "live", "hand-written canvas, no library", "session"),
+    metrics=[("~80 %", "of factory layout generation automated at Krones"), ("1.5", "B.Sc. thesis grade: crash box UQ at AUDI"),
+             ("1.0", "Modelling and Simulation (B.Sc.)"), ("4", "industry partners: AUDI, Krones, Wölfel, MathWorks")],
+    ch_work=("CH.01", "Selected work", "systems built end to end"),
+    work=[
+        dict(diagram="crash", fig="FIG.02 · progressive folding, force–displacement", meta=["AUDI AG", "B.Sc. thesis", "grade 1.5"], status="completed 04/2025",
+             title="Uncertainty quantification for automotive crash boxes",
+             text="How much does the crash response of a crash box scatter when material and wall thickness vary within tolerance? I built a Monte Carlo framework around PAM-CRASH that answers this with statistics instead of a single nominal run.",
+             bullets=["Sampled material and geometry parameters and generated the load cases automatically with Python, Bash and LoCo (SCALE).",
+                      "Ran batches of explicit crash simulations and evaluated force level and energy absorption statistically.",
+                      "Before the thesis: six-month CAE internship on body structures for the Audi A4/A5 (B10) and A7 (C9) in ANSA, PAM-CRASH and Animator4."],
+             stack="pam-crash · ansa · animator4 · python · bash · loco · monte carlo"),
+        dict(diagram="vision", fig="FIG.03 · equipment detection on a layout drawing", meta=["Krones AG", "working student"], status="since 10/2025",
+             title="Finding machines in factory layout drawings",
+             text="Factory layouts are drawn in CAD, but placing the 3D machine models still took manual work. I build the computer vision pipeline that finds each machine in the drawing and returns its position and orientation.",
+             bullets=["Rotation-invariant template matching (OpenCV, Canny, normalised cross-correlation) for low-texture engineering drawings.",
+                      "YOLO and Detectron2 detectors, combined with the classical matcher for robustness.",
+                      "About 80 % of layout generation automated; engineers confirm the result in a human-in-the-loop step."],
+             stack="python · opencv · yolo · detectron2 · ncc · canny"),
+        dict(diagram="estimator", fig="FIG.04 · angle estimate with ±2σ band (schematic)", meta=["Wölfel Group", "project"], status="since 11/2026",
+             title="Orientation and deformation of a rotating beam from one accelerometer",
+             text="A rotating cantilever beam carries a single tri-axial MEMS accelerometer. The goal is to reconstruct rotor angle and out-of-plane deformation from it.",
+             bullets=["Physics-based simulation that separates gravitational, centripetal, tangential and elastic contributions.",
+                      "Unscented Kalman Filter and Bootstrap Particle Filter, benchmarked for accuracy, robustness and cost.",
+                      "Analysis of observability and sensor geometry to show where single-sensor estimation stops working."],
+             stack="ukf · particle filter · sensor fusion · structural dynamics · python"),
+        dict(diagram="montecarlo", fig="FIG.05 · Monte Carlo crush distance, live sampling", meta=["TUM × MathWorks", "Software Lab"], status="since 03/2026",
+             title="Simulation and path planning for an alpine rescue drone",
+             text="Simulation framework for a VTOL search-and-rescue drone in MATLAB, Simulink and Simscape Multibody, developed with MathWorks.",
+             bullets=["Degraded RTK-GNSS modelled with Gaussian noise and 100 ms transport delay.",
+                      "A* global path planning with a state machine for local 3D target tracking.",
+                      "YOLOv8 RGB/thermal detections mapped from image pixels to 3D position errors."],
+             stack="matlab · simulink · simscape multibody · a* · yolov8"),
     ],
-    "h_exp": "Experience",
-    "exp": [
-        ("10/2025 – present", "Raubling", "Working Student – AI / Computer Vision", "Krones AG", [
-            "Develop computer vision pipelines that detect and localise machinery in CAD and factory layout drawings.",
-            "Built rotation-invariant template matching (OpenCV, Canny, normalised cross-correlation) for low-texture engineering data.",
-            "Trained and deployed YOLO and Detectron2 models, combined with classical methods for robustness.",
-            "About 80 % of layout generation automated, with human-in-the-loop validation."], ["Python", "OpenCV", "YOLO", "Detectron2"]),
-        ("11/2024 – 04/2025", "Neckarsulm", "Bachelor Thesis – CAE Crash Simulation", "AUDI AG", [
-            "Thesis: “Uncertainty Quantification for Automotive Crash Boxes: A Monte Carlo Simulation Approach” (grade 1.5).",
-            "Built a framework that propagates input uncertainties through PAM-CRASH simulations and evaluates the scatter of the structural response.",
-            "Automated load cases and batch runs with Python, Bash and LoCo (SCALE)."], ["PAM-CRASH", "Python", "Bash", "Monte Carlo"]),
-        ("04/2024 – 10/2024", "Neckarsulm", "Intern – CAE Structural Simulation", "AUDI AG", [
-            "Validation experiments and parametric studies on CMS structures; improved simulation accuracy through material property analysis.",
-            "Contributed to the design and optimisation of body structures for the Audi A4/A5 (B10) and A7 (C9)."], ["ANSA", "Animator4", "PAM-CRASH", "CATIA"]),
-        ("09/2021 – 04/2024", "Kleve", "Student Assistant", "Rhine-Waal University of Applied Sciences", [
-            "Study guidance, alumni relations and Welcome Center tutor for international students.",
-            "Elected student member of the Examination Board (10/2021 – 10/2022)."], []),
-        ("03/2022 – 04/2022", "Kleve", "CNC Manufacturing Intern", "Roterberg Maschinenbau GmbH", [
-            "CNC milling and turning, basic welding and grinding, quality control."], []),
+    ch_code=("CH.02", "Open-source code", "verified against theory"),
+    code=[
+        ("fem2d-plane-stress", "2D FEM solver", "Q4 plane-stress solver written from scratch. Passes the patch test and converges to Timoshenko beam theory (0.4 % error).", "python · numpy · scipy · fem"),
+        ("crashbox-uq-monte-carlo", "Crash box UQ", "Monte Carlo and Latin Hypercube sampling, FOSM, failure probability and Sobol indices on an analytical crash box model.", "python · uq · sobol"),
+        ("pendulum-ukf-vs-particle-filter", "UKF vs. particle filter", "Two nonlinear estimators reconstruct a pendulum angle from accelerometer and gyroscope data; accuracy and runtime benchmark.", "python · ukf · particle filter"),
+        ("openradioss-crash-postprocessing", "Crash result checks", "Energy balance, hourglass energy, added mass and crush force metrics for OpenRadioss and PAM-CRASH time histories.", "python · openradioss · explicit fem"),
     ],
-    "h_edu": "Education",
-    "edu": [
-        ("10/2025 – present", "Munich", "M.Sc. Computational Mechanics", "Technical University of Munich (TUM)", [
-            "Finite Element Method, Continuum Mechanics, Computational Material Modelling, Computational Fluid Dynamics, AI in Computational Mechanics, Advanced Fluid Mechanics."], []),
-        ("10/2020 – 04/2025", "Kleve", "B.Sc. Mechatronic Systems Engineering", "Rhine-Waal University of Applied Sciences", [
-            "Focus: Simulation in Mechatronics. Final grade 2.0, thesis 1.5."], []),
-        ("2009 – 2019", "Dubai", "IGCSE and A-Levels", "The Westminster School (GEMS Education)", [], []),
+    code_link="view on github →",
+    ch_exp=("CH.03", "Experience & education", "one through-line: simulation"),
+    timeline=[
+        ("10/2025 – now", "Raubling", "Working Student – AI / Computer Vision", "Krones AG", "Computer vision pipelines for equipment detection in CAD layouts; about 80 % of layout generation automated.", True),
+        ("10/2025 – now", "Munich", "M.Sc. Computational Mechanics", "Technical University of Munich", "FEM, continuum mechanics, material modelling, CFD, AI in computational mechanics.", True),
+        ("11/2024 – 04/2025", "Neckarsulm", "Bachelor Thesis – CAE Crash Simulation", "AUDI AG", "Monte Carlo uncertainty quantification for crash boxes in PAM-CRASH. Grade 1.5.", False),
+        ("04/2024 – 10/2024", "Neckarsulm", "Intern – CAE Structural Simulation", "AUDI AG", "Validation experiments and parametric studies on CMS structures; body structures for A4/A5 (B10) and A7 (C9).", False),
+        ("09/2021 – 04/2024", "Kleve", "Student Assistant · Examination Board", "Rhine-Waal University", "Study guidance and Welcome Center tutor; elected student member of the Examination Board.", False),
+        ("10/2020 – 04/2025", "Kleve", "B.Sc. Mechatronic Systems Engineering", "Rhine-Waal University", "Focus: Simulation in Mechatronics. Final grade 2.0; FEM 1.3, Multibody Dynamics 1.3, Modelling and Simulation 1.0.", False),
+        ("2023", "Germany", "AUDI Hackathon – winning team", "AUDI AG", "LLM-based tool for internal processes, built in Java.", False),
     ],
-    "h_proj": "Projects",
-    "sub_work": "University and industry projects",
-    "sub_code": "Open-source code on GitHub",
-    "proj": [
-        ("Wölfel Group, since 11/2026", "Nonlinear Estimation of a Rotating Beam", "Physics-based model of a rotating cantilever beam with a MEMS accelerometer. Unscented Kalman Filter and particle filter reconstruct rotor orientation and deformation.", ["UKF", "Particle Filter", "Sensor Fusion"], None),
-        ("TUM Software Lab with MathWorks, since 03/2026", "Simulation and Path Planning for a Rescue Drone", "MATLAB, Simulink and Simscape Multibody framework with degraded GNSS, A* path planning and a YOLOv8 RGB/thermal perception pipeline.", ["MATLAB", "Simulink", "Simscape", "YOLOv8"], None),
-        ("AUDI Hackathon 2023", "Winning Team: LLM Tools for Internal Processes", "AI solution using Large Language Models and Java to improve internal workflows.", ["LLM", "Java"], None),
-        ("Rhine-Waal University, 2021 – 2023", "Robotics and Embedded Systems", "Line-following robot (ROS, OpenCV), IEEE autonomous delivery robot, microcontroller data logger in C.", ["ROS", "Python", "C"], None),
+    ch_skills=("CH.04", "Capabilities", "methods, tools, languages"),
+    caps=[
+        ("Simulation", ["FEM, CFD, continuum mechanics", "Crash and structural simulation", "Material modelling, multibody dynamics", "Uncertainty quantification, Monte Carlo, Sobol"]),
+        ("Tools & code", ["PAM-CRASH, ANSA, Animator4, Ansys, OpenRadioss", "MATLAB / Simulink / Simscape", "Python, C/C++, Java, Bash", "CATIA, SolidWorks"]),
+        ("Estimation & AI", ["Unscented Kalman Filter, particle filter", "Sensor fusion", "Computer vision: OpenCV, YOLO, Detectron2", "Languages: English C1, German A2, Urdu native"]),
     ],
-    "code": [
-        ("Python", "2D FEM Solver (Plane Stress)", "Finite element solver written from scratch, verified by patch test and against beam theory (0.4 % error).", ["FEM", "NumPy", "SciPy"], "fem2d-plane-stress"),
-        ("Python", "Crash Box Uncertainty Quantification", "Monte Carlo and Latin Hypercube sampling, failure probability and Sobol sensitivity indices.", ["UQ", "Monte Carlo", "Sobol"], "crashbox-uq-monte-carlo"),
-        ("Python", "UKF vs. Particle Filter", "Benchmark of two nonlinear estimators on a pendulum measured with accelerometer and gyroscope.", ["UKF", "Particle Filter"], "pendulum-ukf-vs-particle-filter"),
-        ("Python", "Crash Simulation Quality Checks", "Energy balance, hourglass energy and crush force metrics for OpenRadioss and PAM-CRASH results.", ["OpenRadioss", "Explicit FEM"], "openradioss-crash-postprocessing"),
-    ],
-    "code_link": "View code on GitHub",
-    "h_skills": "Skills",
-    "skills": [
-        ("Simulation methods", "FEM, CFD, Continuum Mechanics, Material Modelling, Crash Simulation, Multibody Dynamics, Uncertainty Quantification"),
-        ("CAE software", "PAM-CRASH, ANSA, Animator4, Ansys Mechanical, OpenRadioss, MATLAB/Simulink, Simscape"),
-        ("Programming", "Python, MATLAB, C/C++, Java, Bash, ROS"),
-        ("AI and estimation", "Computer Vision, Deep Learning, YOLO, Detectron2, Kalman and Particle Filters"),
-        ("CAD", "CATIA, SolidWorks"),
-        ("Languages", "English (C1), German (A2), Urdu (native), Arabic (A2)"),
-        ("Certifications", "Associate – Mechanical Design; Scientific Computing – OpenRadioss"),
-    ],
-    "h_contact": "Contact",
-    "contact": "I am open to working student positions, internships and master thesis topics in computational mechanics, CAE and simulation. I usually reply within one day.",
-    "rights": "Ali Ayan Lakhani",
-}
+    ch_contact=("CH.05", "Contact", "open to offers"),
+    contact_h="Looking for a working student position, internship or master thesis",
+    contact_p="In computational mechanics, CAE, crash or structural simulation, or scientific machine learning. Based in Munich. I reply within one day.",
+    term=[("email", f'<a href="mailto:{MAIL}">{MAIL}</a>'), ("linkedin", f'<a href="{LI}" target="_blank" rel="noopener">ali-ayan-lakhani</a>'),
+          ("github", f'<a href="{GH}" target="_blank" rel="noopener">aliayanlakhani</a>'), ("location", "Munich, Germany")],
+    mail_btn="Send an email",
+    foot="Built by hand: HTML, CSS and canvas, no framework.",
+)
 
-DE = {
-    "file": "de.html", "lang": "de", "other": ("EN", "index.html"),
-    "title": "Ali Ayan Lakhani | Computational Mechanics, CAE & Simulation",
-    "desc": "Ali Ayan Lakhani, Masterstudent Computational Mechanics an der TUM. CAE-Crashsimulation (AUDI), Unsicherheitsquantifizierung, Zustandsschätzung und Computer Vision (Krones).",
-    "nav": ["Profil", "Erfahrung", "Ausbildung", "Projekte", "Kenntnisse", "Kontakt"],
-    "role": "Masterstudent Computational Mechanics, Technische Universität München",
-    "summary": "Ingenieur mit Praxiserfahrung in der CAE-Crash- und Struktursimulation bei der AUDI AG und in Computer Vision bei der Krones AG. Ich verbinde FEM, Unsicherheitsquantifizierung und Zustandsschätzung mit fundierter Programmierung in Python, MATLAB und C/C++.",
-    "cv": [("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx"), ("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf")],
-    "contact_btn": "Kontakt aufnehmen",
-    "quick_title": "Auf einen Blick",
-    "quick": [("Gesucht", "Werkstudentenstelle, Praktikum, Masterarbeit"), ("Bereich", "Computational Mechanics, CAE, Simulation"),
-              ("Ort", "München"), ("Sprachen", "Englisch C1, Deutsch A2"), ("E-Mail", '<a href="mailto:aliayanlakhani@gmail.com">aliayanlakhani@gmail.com</a>')],
-    "highlights": [("AUDI AG", "CAE-Praktikum und Bachelorarbeit"), ("Krones AG", "Werkstudent KI / Computer Vision"),
-                   ("~80 %", "der Fabriklayout-Erstellung automatisiert"), ("1,5", "Note der Bachelorarbeit")],
-    "h_profile": "Profil",
-    "profile": [
-        "Ich habe Mechatronic Systems Engineering an der Hochschule Rhein-Waal mit Schwerpunkt Simulation studiert. Meine besten Ergebnisse: Modelling and Simulation (1,0), Finite-Elemente-Methode (1,3) und Mehrkörperdynamik (1,3).",
-        "Bei der AUDI AG in Neckarsulm war ich in der Crash- und Struktursimulation tätig, zunächst als Praktikant an Karosseriestrukturen für A4/A5 (B10) und A7 (C9), danach mit meiner Bachelorarbeit zur Unsicherheitsquantifizierung von Crashboxen. Heute studiere ich Computational Mechanics an der TUM und arbeite bei Krones an Computer Vision für technische Zeichnungen.",
+DE = dict(
+    file="de.html", lang="de", other=("EN", "index.html"),
+    title="Ali Ayan Lakhani · Computational Mechanics, CAE & Simulation",
+    desc="Ali Ayan Lakhani, Masterstudent Computational Mechanics an der TUM. CAE-Crashsimulation und Unsicherheitsquantifizierung (AUDI), Computer Vision (Krones), nichtlineare Zustandsschätzung.",
+    nav=[("work", "Projekte"), ("code", "Code"), ("experience", "Werdegang"), ("skills", "Kenntnisse"), ("contact", "Kontakt")],
+    kicker="M.Sc. Computational Mechanics · TUM · München",
+    claim="Ich mache aus Mechanik belastbare Zahlen: Crashsimulation, Unsicherheitsquantifizierung und Zustandsschätzung.",
+    lead="Angehender Simulationsingenieur mit Praxiserfahrung bei der AUDI AG (CAE-Crashsimulation) und der Krones AG (Computer Vision). Ich baue das Modell, schreibe den Code dazu und prüfe, ob man dem Ergebnis trauen kann.",
+    creds="AUDI · Krones · Wölfel · MathWorks  |  Bachelorarbeit 1,5  |  B.Sc. Mechatronik (Simulation)",
+    cv=("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx", "CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf"),
+    hero_panel=("ABB.01 · Q4-Kragbalken, Biegespannung", "live", "handgeschriebenes Canvas, ohne Bibliothek", "Sitzung"),
+    metrics=[("~80 %", "der Fabriklayout-Erstellung bei Krones automatisiert"), ("1,5", "Bachelorarbeit: UQ von Crashboxen bei AUDI"),
+             ("1,0", "Modelling and Simulation (B.Sc.)"), ("4", "Industriepartner: AUDI, Krones, Wölfel, MathWorks")],
+    ch_work=("KAP.01", "Ausgewählte Projekte", "von Anfang bis Ende umgesetzt"),
+    work=[
+        dict(diagram="crash", fig="ABB.02 · Faltenbildung, Kraft-Weg-Verlauf", meta=["AUDI AG", "Bachelorarbeit", "Note 1,5"], status="abgeschlossen 04/2025",
+             title="Unsicherheitsquantifizierung für Crashboxen",
+             text="Wie stark streut das Crashverhalten einer Crashbox, wenn Werkstoff und Wandstärke innerhalb der Toleranzen schwanken? Ich habe ein Monte-Carlo-Framework um PAM-CRASH aufgebaut, das diese Frage statistisch statt mit einer einzelnen Nominalrechnung beantwortet.",
+             bullets=["Variation von Werkstoff- und Geometrieparametern, automatische Lastfallerstellung mit Python, Bash und LoCo (SCALE).",
+                      "Batch-Rechnungen expliziter Crashsimulationen und statistische Auswertung von Kraftniveau und Energieaufnahme.",
+                      "Davor: sechsmonatiges CAE-Praktikum an Karosseriestrukturen für Audi A4/A5 (B10) und A7 (C9) mit ANSA, PAM-CRASH und Animator4."],
+             stack="pam-crash · ansa · animator4 · python · bash · loco · monte carlo"),
+        dict(diagram="vision", fig="ABB.03 · Maschinenerkennung im Layout", meta=["Krones AG", "Werkstudent"], status="seit 10/2025",
+             title="Maschinen in Fabriklayouts automatisch finden",
+             text="Fabriklayouts entstehen im CAD, die 3D-Maschinenmodelle wurden aber noch von Hand platziert. Ich entwickle die Computer-Vision-Pipeline, die jede Maschine in der Zeichnung findet und Position und Orientierung liefert.",
+             bullets=["Rotationsinvariantes Template-Matching (OpenCV, Canny, normierte Kreuzkorrelation) für texturarme technische Zeichnungen.",
+                      "YOLO- und Detectron2-Detektoren in Kombination mit klassischem Matching für höhere Robustheit.",
+                      "Rund 80 % der Layout-Erstellung automatisiert; Ingenieure bestätigen das Ergebnis im Human-in-the-Loop-Schritt."],
+             stack="python · opencv · yolo · detectron2 · ncc · canny"),
+        dict(diagram="estimator", fig="ABB.04 · Winkelschätzung mit ±2σ-Band (schematisch)", meta=["Wölfel Group", "Projekt"], status="seit 11/2026",
+             title="Orientierung und Verformung eines rotierenden Balkens aus einem Beschleunigungssensor",
+             text="Ein rotierender Kragbalken trägt einen einzigen triaxialen MEMS-Beschleunigungssensor. Ziel ist, daraus Rotorwinkel und Biegeverformung zu rekonstruieren.",
+             bullets=["Physikbasierte Simulation, die Gravitations-, Zentripetal-, Tangential- und elastische Anteile trennt.",
+                      "Unscented Kalman Filter und Bootstrap-Partikelfilter im Vergleich: Genauigkeit, Robustheit, Rechenaufwand.",
+                      "Analyse von Beobachtbarkeit und Sensorgeometrie: wo die Schätzung mit einem Sensor an Grenzen stößt."],
+             stack="ukf · partikelfilter · sensorfusion · strukturdynamik · python"),
+        dict(diagram="montecarlo", fig="ABB.05 · Monte-Carlo-Crashweg, laufende Stichprobe", meta=["TUM × MathWorks", "Software Lab"], status="seit 03/2026",
+             title="Simulation und Pfadplanung für eine alpine Rettungsdrohne",
+             text="Simulationsframework für eine VTOL-Such- und Rettungsdrohne in MATLAB, Simulink und Simscape Multibody, entwickelt mit MathWorks.",
+             bullets=["Gestörtes RTK-GNSS mit Gaußschem Rauschen und 100 ms Totzeit modelliert.",
+                      "A*-Pfadplanung mit Zustandsautomat für die lokale 3D-Zielverfolgung.",
+                      "YOLOv8-Detektionen (RGB/Thermal) von Bildpixeln auf 3D-Positionsfehler abgebildet."],
+             stack="matlab · simulink · simscape multibody · a* · yolov8"),
     ],
-    "h_exp": "Berufserfahrung",
-    "exp": [
-        ("10/2025 – heute", "Raubling", "Werkstudent – KI / Computer Vision", "Krones AG", [
-            "Entwicklung von Computer-Vision-Pipelines zur Erkennung und Lokalisierung von Maschinen in CAD- und Fabriklayouts.",
-            "Rotationsinvariantes Template-Matching (OpenCV, Canny, normierte Kreuzkorrelation) für texturarme technische Daten.",
-            "Training und Einsatz von YOLO- und Detectron2-Modellen in Kombination mit klassischen Verfahren.",
-            "Rund 80 % der Layout-Erstellung automatisiert, mit Human-in-the-Loop-Validierung."], ["Python", "OpenCV", "YOLO", "Detectron2"]),
-        ("11/2024 – 04/2025", "Neckarsulm", "Bachelorarbeit – CAE-Crashsimulation", "AUDI AG", [
-            "Thema: „Uncertainty Quantification for Automotive Crash Boxes: A Monte Carlo Simulation Approach“ (Note 1,5).",
-            "Framework zur Propagation von Eingangsunsicherheiten durch PAM-CRASH-Simulationen und Bewertung der Streuung der Strukturantwort.",
-            "Automatisierte Lastfälle und Batch-Rechnungen mit Python, Bash und LoCo (SCALE)."], ["PAM-CRASH", "Python", "Bash", "Monte Carlo"]),
-        ("04/2024 – 10/2024", "Neckarsulm", "Praktikant – CAE-Struktursimulation", "AUDI AG", [
-            "Validierungsversuche und Parameterstudien an CMS-Strukturen; höhere Simulationsgenauigkeit durch Analyse von Materialkennwerten.",
-            "Mitarbeit an Auslegung und Optimierung von Karosseriestrukturen für Audi A4/A5 (B10) und A7 (C9)."], ["ANSA", "Animator4", "PAM-CRASH", "CATIA"]),
-        ("09/2021 – 04/2024", "Kleve", "Studentische Hilfskraft", "Hochschule Rhein-Waal", [
-            "Studienberatung, Alumni-Relations und Tutor im Welcome Center für internationale Studierende.",
-            "Gewähltes studentisches Mitglied des Prüfungsausschusses (10/2021 – 10/2022)."], []),
-        ("03/2022 – 04/2022", "Kleve", "Praktikant CNC-Fertigung", "Roterberg Maschinenbau GmbH", [
-            "CNC-Fräsen und -Drehen, Grundlagen Schweißen und Schleifen, Qualitätskontrolle."], []),
+    ch_code=("KAP.02", "Open-Source-Code", "gegen Theorie verifiziert"),
+    code=[
+        ("fem2d-plane-stress", "2D-FEM-Solver", "Selbst entwickelter Q4-Solver für den ebenen Spannungszustand. Besteht den Patch-Test und konvergiert gegen die Timoshenko-Balkentheorie (0,4 % Abweichung).", "python · numpy · scipy · fem"),
+        ("crashbox-uq-monte-carlo", "UQ einer Crashbox", "Monte-Carlo- und Latin-Hypercube-Sampling, FOSM, Versagenswahrscheinlichkeit und Sobol-Indizes an einem analytischen Crashbox-Modell.", "python · uq · sobol"),
+        ("pendulum-ukf-vs-particle-filter", "UKF vs. Partikelfilter", "Zwei nichtlineare Schätzer rekonstruieren den Pendelwinkel aus Beschleunigungs- und Gyroskopdaten; Vergleich von Genauigkeit und Laufzeit.", "python · ukf · partikelfilter"),
+        ("openradioss-crash-postprocessing", "Prüfung von Crashergebnissen", "Energiebilanz, Hourglass-Energie, Massenzuwachs und Crashkraft-Kennwerte für OpenRadioss- und PAM-CRASH-Ergebnisse.", "python · openradioss · explizite fem"),
     ],
-    "h_edu": "Ausbildung",
-    "edu": [
-        ("10/2025 – heute", "München", "M.Sc. Computational Mechanics", "Technische Universität München (TUM)", [
-            "Finite-Elemente-Methode, Kontinuumsmechanik, Computational Material Modeling, Numerische Strömungsmechanik (CFD), KI in der Computational Mechanics, Advanced Fluid Mechanics."], []),
-        ("10/2020 – 04/2025", "Kleve", "B.Sc. Mechatronic Systems Engineering", "Hochschule Rhein-Waal", [
-            "Schwerpunkt: Simulation in der Mechatronik. Gesamtnote 2,0, Bachelorarbeit 1,5."], []),
-        ("2009 – 2019", "Dubai", "IGCSE und A-Levels", "The Westminster School (GEMS Education)", [], []),
+    code_link="auf github ansehen →",
+    ch_exp=("KAP.03", "Werdegang", "ein roter Faden: Simulation"),
+    timeline=[
+        ("10/2025 – heute", "Raubling", "Werkstudent – KI / Computer Vision", "Krones AG", "Computer-Vision-Pipelines zur Maschinenerkennung in CAD-Layouts; rund 80 % der Layout-Erstellung automatisiert.", True),
+        ("10/2025 – heute", "München", "M.Sc. Computational Mechanics", "Technische Universität München", "FEM, Kontinuumsmechanik, Materialmodellierung, CFD, KI in der Computational Mechanics.", True),
+        ("11/2024 – 04/2025", "Neckarsulm", "Bachelorarbeit – CAE-Crashsimulation", "AUDI AG", "Monte-Carlo-Unsicherheitsquantifizierung für Crashboxen mit PAM-CRASH. Note 1,5.", False),
+        ("04/2024 – 10/2024", "Neckarsulm", "Praktikant – CAE-Struktursimulation", "AUDI AG", "Validierungsversuche und Parameterstudien an CMS-Strukturen; Karosseriestrukturen für A4/A5 (B10) und A7 (C9).", False),
+        ("09/2021 – 04/2024", "Kleve", "Studentische Hilfskraft · Prüfungsausschuss", "Hochschule Rhein-Waal", "Studienberatung und Tutor im Welcome Center; gewähltes studentisches Mitglied des Prüfungsausschusses.", False),
+        ("10/2020 – 04/2025", "Kleve", "B.Sc. Mechatronic Systems Engineering", "Hochschule Rhein-Waal", "Schwerpunkt Simulation in der Mechatronik. Gesamtnote 2,0; FEM 1,3, Mehrkörperdynamik 1,3, Modelling and Simulation 1,0.", False),
+        ("2023", "Deutschland", "AUDI Hackathon – Siegerteam", "AUDI AG", "LLM-basiertes Werkzeug für interne Prozesse, entwickelt in Java.", False),
     ],
-    "h_proj": "Projekte",
-    "sub_work": "Hochschul- und Industrieprojekte",
-    "sub_code": "Open-Source-Code auf GitHub",
-    "proj": [
-        ("Wölfel Group, seit 11/2026", "Nichtlineare Schätzung eines rotierenden Balkens", "Physikbasiertes Modell eines rotierenden Kragbalkens mit MEMS-Beschleunigungssensor. Unscented Kalman Filter und Partikelfilter rekonstruieren Orientierung und Verformung.", ["UKF", "Partikelfilter", "Sensorfusion"], None),
-        ("TUM Software Lab mit MathWorks, seit 03/2026", "Simulation und Pfadplanung für eine Rettungsdrohne", "Framework in MATLAB, Simulink und Simscape Multibody mit gestörtem GNSS, A*-Pfadplanung und YOLOv8-Wahrnehmung (RGB/Thermal).", ["MATLAB", "Simulink", "Simscape", "YOLOv8"], None),
-        ("AUDI Hackathon 2023", "Siegerteam: LLM-Werkzeuge für interne Prozesse", "KI-Lösung mit Large Language Models und Java zur Verbesserung interner Abläufe.", ["LLM", "Java"], None),
-        ("Hochschule Rhein-Waal, 2021 – 2023", "Robotik und Embedded Systems", "Linienfolge-Roboter (ROS, OpenCV), IEEE-Lieferroboter, Mikrocontroller-Datenlogger in C.", ["ROS", "Python", "C"], None),
+    ch_skills=("KAP.04", "Kenntnisse", "Methoden, Werkzeuge, Sprachen"),
+    caps=[
+        ("Simulation", ["FEM, CFD, Kontinuumsmechanik", "Crash- und Struktursimulation", "Materialmodellierung, Mehrkörperdynamik", "Unsicherheitsquantifizierung, Monte Carlo, Sobol"]),
+        ("Werkzeuge & Code", ["PAM-CRASH, ANSA, Animator4, Ansys, OpenRadioss", "MATLAB / Simulink / Simscape", "Python, C/C++, Java, Bash", "CATIA, SolidWorks"]),
+        ("Schätzung & KI", ["Unscented Kalman Filter, Partikelfilter", "Sensorfusion", "Computer Vision: OpenCV, YOLO, Detectron2", "Sprachen: Englisch C1, Deutsch A2, Urdu Muttersprache"]),
     ],
-    "code": [
-        ("Python", "2D-FEM-Solver (ebener Spannungszustand)", "Selbst entwickelter Finite-Elemente-Solver, verifiziert durch Patch-Test und Balkentheorie (0,4 % Abweichung).", ["FEM", "NumPy", "SciPy"], "fem2d-plane-stress"),
-        ("Python", "Unsicherheitsquantifizierung einer Crashbox", "Monte-Carlo- und Latin-Hypercube-Sampling, Versagenswahrscheinlichkeit und Sobol-Sensitivitätsindizes.", ["UQ", "Monte Carlo", "Sobol"], "crashbox-uq-monte-carlo"),
-        ("Python", "UKF vs. Partikelfilter", "Vergleich zweier nichtlinearer Schätzer an einem Pendel mit Beschleunigungssensor und Gyroskop.", ["UKF", "Partikelfilter"], "pendulum-ukf-vs-particle-filter"),
-        ("Python", "Qualitätsprüfung von Crashsimulationen", "Energiebilanz, Hourglass-Energie und Crashkraft-Kennwerte für OpenRadioss- und PAM-CRASH-Ergebnisse.", ["OpenRadioss", "Explizite FEM"], "openradioss-crash-postprocessing"),
-    ],
-    "code_link": "Code auf GitHub ansehen",
-    "h_skills": "Kenntnisse",
-    "skills": [
-        ("Simulationsmethoden", "FEM, CFD, Kontinuumsmechanik, Materialmodellierung, Crashsimulation, Mehrkörperdynamik, Unsicherheitsquantifizierung"),
-        ("CAE-Software", "PAM-CRASH, ANSA, Animator4, Ansys Mechanical, OpenRadioss, MATLAB/Simulink, Simscape"),
-        ("Programmierung", "Python, MATLAB, C/C++, Java, Bash, ROS"),
-        ("KI und Schätzverfahren", "Computer Vision, Deep Learning, YOLO, Detectron2, Kalman- und Partikelfilter"),
-        ("CAD", "CATIA, SolidWorks"),
-        ("Sprachen", "Englisch (C1), Deutsch (A2), Urdu (Muttersprache), Arabisch (A2)"),
-        ("Zertifikate", "Associate – Mechanical Design; Scientific Computing – OpenRadioss"),
-    ],
-    "h_contact": "Kontakt",
-    "contact": "Ich freue mich über Angebote für Werkstudentenstellen, Praktika und Masterarbeiten in Computational Mechanics, CAE und Simulation. Ich antworte in der Regel innerhalb eines Tages.",
-    "rights": "Ali Ayan Lakhani",
-}
-
-IDS = ["profile", "experience", "education", "projects", "skills", "contact"]
+    ch_contact=("KAP.05", "Kontakt", "offen für Angebote"),
+    contact_h="Ich suche eine Werkstudentenstelle, ein Praktikum oder eine Masterarbeit",
+    contact_p="In Computational Mechanics, CAE, Crash- oder Struktursimulation oder Scientific Machine Learning. Wohnhaft in München. Ich antworte innerhalb eines Tages.",
+    term=[("e-mail", f'<a href="mailto:{MAIL}">{MAIL}</a>'), ("linkedin", f'<a href="{LI}" target="_blank" rel="noopener">ali-ayan-lakhani</a>'),
+          ("github", f'<a href="{GH}" target="_blank" rel="noopener">aliayanlakhani</a>'), ("ort", "München")],
+    mail_btn="E-Mail schreiben",
+    foot="Von Hand gebaut: HTML, CSS und Canvas, ohne Framework.",
+)
 
 
-def keys(items):
-    return '<div class="keys">' + "".join(f"<span>{escape(k)}</span>" for k in items) + "</div>" if items else ""
+def panel(diagram, fig, right, foot_l, foot_r, small=False):
+    return (f'<figure class="panel{" small" if small else ""}"><div class="panel-head"><b>{e(fig)}</b><span>{right}</span></div>'
+            f'<canvas data-diagram="{diagram}" aria-label="{e(fig)}" role="img"></canvas>'
+            f'<div class="panel-foot"><span>{e(foot_l)}</span><span>{foot_r}</span></div></figure>')
 
 
-def entries(rows):
-    out = []
-    for when, where, title, org, bullets, tags in rows:
-        ul = "<ul>" + "".join(f"<li>{escape(b)}</li>" for b in bullets) + "</ul>" if bullets else ""
-        out.append(f'<div class="entry"><div class="when">{escape(when)}<span>{escape(where)}</span></div>'
-                   f'<div><h3>{escape(title)}</h3><p class="org">{escape(org)}</p>{ul}{keys(tags)}</div></div>')
-    return "\n".join(out)
-
-
-def cards(rows, link_text):
-    out = []
-    for ctx, title, text, tags, repo in rows:
-        link = f'<p style="margin-top:10px"><a href="{GH}{repo}" target="_blank" rel="noopener">{escape(link_text)} →</a></p>' if repo else ""
-        out.append(f'<article class="card"><p class="context">{escape(ctx)}</p><h3>{escape(title)}</h3>'
-                   f'<p>{escape(text)}</p>{link}{keys(tags)}</article>')
-    return '<div class="grid">' + "\n".join(out) + "</div>"
+def chapter_head(t):
+    return f'<div class="chapter-head"><span class="ch">{e(t[0])}</span><h2>{e(t[1])}</h2><span class="label">{e(t[2])}</span></div>'
 
 
 def page(L):
-    nav = "".join(f'<a href="#{i}">{escape(n)}</a>' for i, n in zip(IDS, L["nav"]))
-    code, other = L["lang"].upper(), L["other"]
-    lang = (f'<span>{code}</span><a href="{other[1]}" hreflang="{other[0].lower()}">{other[0]}</a>' if code == "EN"
-            else f'<a href="{other[1]}" hreflang="en">{other[0]}</a><span>{code}</span>')
-    btns = (f'<a class="btn primary" href="{L["cv"][0][1]}" download>{escape(L["cv"][0][0])}</a>'
-            f'<a class="btn" href="{L["cv"][1][1]}" download>{escape(L["cv"][1][0])}</a>'
-            f'<a class="btn" href="https://www.linkedin.com/in/ali-ayan-lakhani" target="_blank" rel="noopener">LinkedIn</a>'
-            f'<a class="btn" href="{GH}" target="_blank" rel="noopener">GitHub</a>')
-    quick = "".join(f"<dt>{escape(k)}</dt><dd>{v if k in ('Email', 'E-Mail') else escape(v)}</dd>" for k, v in L["quick"])
-    hl = "".join(f"<div><strong>{escape(a)}</strong><span>{escape(b)}</span></div>" for a, b in L["highlights"])
-    profile = "".join(f'<p style="margin-bottom:12px">{escape(p)}</p>' for p in L["profile"])
-    skills = "".join(f"<dt>{escape(a)}</dt><dd>{escape(b)}</dd>" for a, b in L["skills"])
+    nav = "".join(f'<a href="#{i}">{e(n)}</a>' for i, n in L["nav"])
+    code, (olab, ohref) = L["lang"].upper(), L["other"]
+    lang = (f'<span>EN</span><a href="{ohref}" hreflang="de">DE</a>' if code == "EN" else f'<a href="{ohref}" hreflang="en">EN</a><span>DE</span>')
+    cv = L["cv"]
+    hp = L["hero_panel"]
+    metrics = "".join(f"<div><strong>{e(a)}</strong><span>{e(b)}</span></div>" for a, b in L["metrics"])
+    work = ""
+    for w in L["work"]:
+        meta = "".join(f"<b>{e(m)}</b>" if i == 0 else f"<span>{e(m)}</span>" for i, m in enumerate(w["meta"]))
+        bullets = "".join(f"<li>{e(b)}</li>" for b in w["bullets"])
+        work += (f'<article class="work reveal"><div><div class="meta">{meta}<span class="status">● {e(w["status"])}</span></div>'
+                 f'<h3>{e(w["title"])}</h3><p>{e(w["text"])}</p><ul>{bullets}</ul><p class="stack">{e(w["stack"])}</p></div>'
+                 f'{panel(w["diagram"], w["fig"], "live", w["meta"][0], "canvas", small=True)}</article>')
+    code_cards = "".join(
+        f'<article class="card reveal"><p class="tag">github · {e(r)}</p><h3>{e(t)}</h3><p>{e(d)}</p>'
+        f'<a class="more" href="{GH}{r}" target="_blank" rel="noopener">{e(L["code_link"])}</a><p class="stack">{e(s)}</p></article>'
+        for r, t, d, s in L["code"])
+    tl = "".join(
+        f'<div class="tl reveal{" now" if now else ""}"><div class="when">{e(a)}<span>{e(b)}</span></div>'
+        f'<div><h3>{e(c)}</h3><p class="org">{e(d)}</p><p>{e(x)}</p></div></div>'
+        for a, b, c, d, x, now in L["timeline"])
+    caps = "".join(f'<div class="cap reveal"><h3>{e(h)}</h3><ul>{"".join(f"<li>{e(i)}</li>" for i in items)}</ul></div>' for h, items in L["caps"])
+    term = "<br>".join(f"<span>{e(k)}:</span> {v}" for k, v in L["term"])
     return f"""<!DOCTYPE html>
 <html lang="{L['lang']}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{escape(L['title'])}</title>
-<meta name="description" content="{escape(L['desc'])}">
+<title>{e(L['title'])}</title>
+<meta name="description" content="{e(L['desc'])}">
 <meta name="author" content="Ali Ayan Lakhani">
+<meta property="og:title" content="{e(L['title'])}">
+<meta property="og:description" content="{e(L['desc'])}">
 <link rel="alternate" hreflang="en" href="https://aliayanlakhani.github.io/">
 <link rel="alternate" hreflang="de" href="https://aliayanlakhani.github.io/de.html">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/main.css">
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
-  <a href="#top" class="brand">Ali Ayan Lakhani</a>
+  <a href="#top" class="brand">ALI AYAN LAKHANI <i>/ COMPUTATIONAL MECHANICS</i></a>
   <nav>{nav}</nav>
   <div class="lang">{lang}</div>
   <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('open')">☰</button>
 </div></header>
 
 <main id="top" class="wrap">
-<section class="hero"><div class="hero-grid">
+<section class="hero">
   <div>
+    <p class="kicker">{e(L['kicker'])}</p>
     <h1>Ali Ayan Lakhani</h1>
-    <p class="role">{escape(L['role'])}</p>
-    <p class="summary">{escape(L['summary'])}</p>
-    <div class="actions">{btns}</div>
+    <p class="claim">{e(L['claim'])}</p>
+    <p class="lead">{e(L['lead'])}</p>
+    <div class="actions">
+      <a class="btn primary" href="{cv[1]}" download>{e(cv[0])}</a>
+      <a class="btn" href="{cv[3]}" download>{e(cv[2])}</a>
+      <a class="btn" href="{LI}" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="{GH}" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p class="creds">{e(L['creds'])}</p>
   </div>
-  <aside class="quick"><h2>{escape(L['quick_title'])}</h2><dl>{quick}</dl></aside>
-</div>
-<div class="highlights">{hl}</div>
+  {panel("fem", hp[0], e(hp[3]).upper() + ' <b id="session">00:00</b>', hp[2], "● " + hp[1])}
 </section>
+<div class="metrics reveal">{metrics}</div>
 
-<section id="profile" class="section"><h2>{escape(L['h_profile'])}</h2>{profile}</section>
-<section id="experience" class="section"><h2>{escape(L['h_exp'])}</h2>{entries(L['exp'])}</section>
-<section id="education" class="section"><h2>{escape(L['h_edu'])}</h2>{entries(L['edu'])}</section>
-<section id="projects" class="section"><h2>{escape(L['h_proj'])}</h2>
-<h3 class="subhead">{escape(L['sub_work'])}</h3>{cards(L['proj'], L['code_link'])}
-<h3 class="subhead">{escape(L['sub_code'])}</h3>{cards(L['code'], L['code_link'])}
+<section id="work" class="chapter">{chapter_head(L['ch_work'])}{work}</section>
+<section id="code" class="chapter">{chapter_head(L['ch_code'])}<div class="grid">{code_cards}</div></section>
+<section id="experience" class="chapter">{chapter_head(L['ch_exp'])}<div class="timeline">{tl}</div></section>
+<section id="skills" class="chapter">{chapter_head(L['ch_skills'])}<div class="caps">{caps}</div></section>
+<section id="contact" class="chapter">{chapter_head(L['ch_contact'])}
+  <div class="contact reveal"><div><h3>{e(L['contact_h'])}</h3><p>{e(L['contact_p'])}</p>
+  <div class="actions"><a class="btn primary" href="mailto:{MAIL}">{e(L['mail_btn'])}</a><a class="btn" href="{cv[1]}" download>{e(cv[0])}</a></div></div>
+  <div class="term">{term}</div></div>
 </section>
-<section id="skills" class="section"><h2>{escape(L['h_skills'])}</h2><dl class="skills">{skills}</dl></section>
-<section id="contact" class="section"><h2>{escape(L['h_contact'])}</h2>
-<div class="contact-box"><p>{escape(L['contact'])}</p>
-<a class="btn primary" href="mailto:aliayanlakhani@gmail.com">aliayanlakhani@gmail.com</a></div></section>
 </main>
-<footer class="wrap foot">© 2026 {escape(L['rights'])} · München</footer>
-<script>document.querySelectorAll('.nav nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script>
+<footer class="wrap foot"><span>© 2026 Ali Ayan Lakhani · München</span><span>{e(L['foot'])}</span></footer>
+<script src="assets/diagrams.js"></script>
+<script>
+document.querySelectorAll('.nav nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
+const io=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{x.target.classList.add('in');io.unobserve(x.target)}}}}),{{threshold:.12}});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
 </body>
 </html>
 """

@@ -1,0 +1,212 @@
+/* Hand-written canvas diagrams. No libraries.
+   Each <canvas data-diagram="name"> gets an animation; animations pause when off-screen
+   and render a single static frame if the user prefers reduced motion. */
+(() => {
+  const INK = "#0f172a", MUTED = "#94a3b8", LINE = "#e2e8f0", ACCENT = "#0b3d91", HOT = "#c2410c";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mono = (s) => `${s}px "JetBrains Mono", ui-monospace, monospace`;
+
+  function setup(cv) {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = cv.getBoundingClientRect();
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { c, w: r.width, h: r.height };
+  }
+  const lerp = (a, b, t) => a + (b - a) * t;
+  function stressColor(s) { // s in [-1,1] -> blue / white / orange
+    const a = Math.min(1, Math.abs(s));
+    const [r, g, b] = s < 0 ? [11, 61, 145] : [194, 65, 12];
+    return `rgb(${lerp(241, r, a) | 0},${lerp(245, g, a) | 0},${lerp(249, b, a) | 0})`;
+  }
+  function axes(c, x, y, w, h, xl, yl) {
+    c.strokeStyle = MUTED; c.lineWidth = 1; c.beginPath();
+    c.moveTo(x, y); c.lineTo(x, y + h); c.lineTo(x + w, y + h); c.stroke();
+    c.fillStyle = MUTED; c.font = mono(10);
+    c.fillText(yl, x + 4, y + 10); c.textAlign = "right"; c.fillText(xl, x + w, y + h - 6); c.textAlign = "left";
+  }
+  function readout(c, x, y, rows) {
+    c.font = mono(10.5);
+    rows.forEach(([k, v], i) => { c.fillStyle = MUTED; c.fillText(k, x, y + i * 15); c.fillStyle = INK; c.fillText(v, x + 92, y + i * 15); });
+  }
+
+  /* 1. FE cantilever: Q4 mesh, oscillating tip load, bending stress contour */
+  function fem(cv) {
+    let g = setup(cv);
+    const nx = 24, ny = 4;
+    return (t) => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      const x0 = 46, L = w - 120, H = Math.min(46, h * 0.2), y0 = h * 0.42 - H / 2;
+      const amp = Math.sin(t * 1.4) * h * 0.2;
+      const v = (x) => amp * (x * x * (3 - x)) / 2; // Euler-Bernoulli shape, x in [0,1]
+      const slope = (x) => amp * (6 * x - 3 * x * x) / 2 / L;
+      const node = (i, j) => { const xi = i / nx, yy = (j / ny - 0.5) * H, th = Math.atan(slope(xi));
+        return [x0 + xi * L - yy * Math.sin(th), y0 + H / 2 + yy * Math.cos(th) + v(xi)]; };
+      c.fillStyle = "#cbd5e1"; c.fillRect(x0 - 14, y0 - 22, 14, H + 44);
+      c.strokeStyle = MUTED; for (let k = -2; k < 9; k++) { c.beginPath(); c.moveTo(x0 - 14, y0 - 22 + k * 9); c.lineTo(x0 - 24, y0 - 12 + k * 9); c.stroke(); }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+        const p = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)];
+        const s = -Math.sign(amp) * (1 - (i + 0.5) / nx) * ((j + 0.5) / ny - 0.5) * 2 * Math.min(1, Math.abs(amp) / (h * 0.2)) * 1.6;
+        c.beginPath(); p.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath();
+        c.fillStyle = stressColor(s); c.fill(); c.strokeStyle = "rgba(15,23,42,.35)"; c.lineWidth = .6; c.stroke();
+      }
+      const [tx, ty] = node(nx, ny / 2);
+      c.strokeStyle = HOT; c.lineWidth = 2; c.beginPath(); c.moveTo(tx + 26, ty - Math.sign(amp || 1) * 34); c.lineTo(tx + 26, ty); c.stroke();
+      c.fillStyle = HOT; c.beginPath(); c.moveTo(tx + 21, ty - Math.sign(amp || 1) * 8); c.lineTo(tx + 31, ty - Math.sign(amp || 1) * 8); c.lineTo(tx + 26, ty); c.fill();
+      c.fillStyle = HOT; c.font = mono(10.5); c.fillText("P(t)", tx + 32, ty - Math.sign(amp || 1) * 24);
+      const gx = 30, gy = h - 18; c.font = mono(9.5);
+      for (let k = 0; k < 9; k++) { c.fillStyle = stressColor(k / 4 - 1); c.fillRect(gx + k * 16, gy - 8, 16, 8); }
+      c.fillStyle = MUTED; c.fillText("σxx  −", gx - 2, gy - 12); c.fillText("+", gx + 140, gy - 12);
+      readout(c, w - 190, h - 44, [["element", "Q4, 2x2 Gauss"], ["tip defl.", (amp / (h * 0.2) * 1.92).toFixed(2) + " mm"]]);
+    };
+  }
+
+  /* 2. Monte Carlo UQ: crash distance histogram filling up, live statistics */
+  function montecarlo(cv) {
+    let g = setup(cv);
+    const bins = new Array(44).fill(0), lo = 80, hi = 135, limit = 120;
+    let n = 0, sum = 0, sum2 = 0, over = 0;
+    const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+    const draw = () => {
+      const sig = 280 + 14 * gauss(), t = 2.6 + 0.078 * gauss(), C = 60 + 0.6 * gauss();
+      const F = 9.56 * sig * Math.pow(t, 5 / 3) * Math.cbrt(C);
+      return 0.5 * 600 * (15 / 3.6) ** 2 / F * 1e3;
+    };
+    return () => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      if (n < 60000) for (let k = 0; k < 90; k++) { const s = draw(); n++; sum += s; sum2 += s * s; if (s > limit) over++;
+        const b = Math.floor((s - lo) / (hi - lo) * bins.length); if (b >= 0 && b < bins.length) bins[b]++; }
+      else { bins.fill(0); n = sum = sum2 = over = 0; }
+      const px = 36, py = 22, pw = w - 72, ph = h - 70, mx = Math.max(...bins, 1);
+      axes(c, px, py, pw, ph, "crush distance [mm]", "samples");
+      bins.forEach((v, i) => { const bx = px + i * pw / bins.length, bh = v / mx * (ph - 8), val = lo + (i + .5) * (hi - lo) / bins.length;
+        c.fillStyle = val > limit ? HOT : ACCENT; c.globalAlpha = .85; c.fillRect(bx + 1, py + ph - bh, pw / bins.length - 2, bh); });
+      c.globalAlpha = 1;
+      const lx = px + (limit - lo) / (hi - lo) * pw; c.setLineDash([4, 4]); c.strokeStyle = HOT; c.beginPath(); c.moveTo(lx, py); c.lineTo(lx, py + ph); c.stroke(); c.setLineDash([]);
+      c.fillStyle = HOT; c.font = mono(10); c.fillText("stroke limit 120 mm", lx + 6, py + 12);
+      for (const v of [80, 100, 120]) { c.fillStyle = MUTED; c.fillText(v, px + (v - lo) / (hi - lo) * pw - 8, py + ph + 14); }
+      const m = sum / Math.max(n, 1), sd = Math.sqrt(Math.max(sum2 / Math.max(n, 1) - m * m, 0));
+      readout(c, px + 8, h - 16 - 15, [["N", n.toLocaleString("en")], ["mean ± std", `${m.toFixed(1)} ± ${sd.toFixed(1)} mm`]]);
+      readout(c, px + pw * .55, h - 16 - 15, [["P(> limit)", n ? (over / n * 100).toFixed(2) + " %" : "–"], ["inputs", "σ0, t, C ~ N"]]);
+    };
+  }
+
+  /* 3. Pendulum state estimation: truth vs. filter estimate with uncertainty band */
+  function estimator(cv) {
+    let g = setup(cv);
+    let th = 1.2, om = 0, eth = 0.5, P = 0.6, hist = [], step = 0;
+    return () => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      for (let k = 0; k < 2; k++) { // physics at 100 Hz, simple filter-like convergence for illustration
+        const dt = 0.01; om += (-9.81 * Math.sin(th) - 0.1 * om) * dt; th += om * dt;
+        const meas = th + (Math.random() - .5) * 0.05; const K = P / (P + 0.02);
+        eth += om * dt; eth += K * (meas - eth) * 0.08; P = Math.max(0.004, P * 0.985 + 1e-4);
+        hist.push([th, eth, Math.sqrt(P)]); if (hist.length > 360) hist.shift(); step++;
+      }
+      if (step > 2400) { th = 1.2; om = 0; eth = 0.4; P = 0.6; hist = []; step = 0; }
+      const cx = w * 0.22, cy = 34, l = Math.min(h - 80, w * 0.2);
+      c.strokeStyle = MUTED; c.beginPath(); c.moveTo(cx - 40, cy); c.lineTo(cx + 40, cy); c.stroke();
+      const bob = (a) => [cx + l * Math.sin(a), cy + l * Math.cos(a)];
+      const [ex, ey] = bob(eth); c.strokeStyle = ACCENT; c.setLineDash([3, 3]); c.beginPath(); c.moveTo(cx, cy); c.lineTo(ex, ey); c.stroke(); c.setLineDash([]);
+      const [bx, by] = bob(th); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(cx, cy); c.lineTo(bx, by); c.stroke(); c.lineWidth = 1;
+      c.fillStyle = INK; c.beginPath(); c.arc(bx, by, 9, 0, 7); c.fill();
+      c.fillStyle = HOT; c.fillRect(bx - 4, by - 4, 8, 8);
+      c.strokeStyle = ACCENT; c.beginPath(); c.arc(ex, ey, 12, 0, 7); c.stroke();
+      c.font = mono(9.5); c.fillStyle = HOT; c.fillText("IMU", bx + 12, by + 4);
+      const px = w * 0.44, py = 18, pw = w * 0.52, ph = h - 64;
+      axes(c, px, py, pw, ph, "time", "θ [rad]");
+      const Y = (a) => py + ph / 2 - a / 1.4 * (ph / 2 - 6), X = (i) => px + i / 360 * pw;
+      c.fillStyle = "rgba(11,61,145,.12)"; c.beginPath();
+      hist.forEach(([, e, s], i) => (i ? c.lineTo : c.moveTo).call(c, X(i), Y(e + 2 * s)));
+      for (let i = hist.length - 1; i >= 0; i--) c.lineTo(X(i), Y(hist[i][1] - 2 * hist[i][2])); c.fill();
+      for (const [idx, col, dash] of [[0, INK, []], [1, ACCENT, [4, 3]]]) {
+        c.strokeStyle = col; c.setLineDash(dash); c.lineWidth = 1.5; c.beginPath();
+        hist.forEach((p, i) => (i ? c.lineTo : c.moveTo).call(c, X(i), Y(p[idx]))); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
+      }
+      const last = hist[hist.length - 1] || [0, 0, 0];
+      readout(c, 16, h - 31, [["true θ", last[0].toFixed(3) + " rad"], ["estimate", last[1].toFixed(3) + " ± " + (2 * last[2]).toFixed(3)]]);
+      c.font = mono(10); c.fillStyle = INK; c.fillText("— truth", px + pw - 130, py + 10); c.fillStyle = ACCENT; c.fillText("- - estimate ±2σ", px + pw - 130, py + 24);
+    };
+  }
+
+  /* 4. Crash box: progressive folding and force-displacement curve */
+  function crash(cv) {
+    let g = setup(cv);
+    return (t) => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      const cyc = (t % 7) / 5.5, u = Math.min(1, cyc); // crush progress
+      const bx = w * 0.12, bw = Math.min(70, w * 0.12), base = h - 30, L0 = h - 80, L = L0 * (1 - 0.7 * u);
+      const folds = 9, foldH = L0 / folds, crushed = u * 0.7 * L0, nf = crushed / (foldH * 0.75);
+      c.fillStyle = "#cbd5e1"; c.fillRect(bx - 20, base, bw + 40, 8);
+      const top = base - L;
+      c.fillStyle = INK; c.fillRect(bx - 26, top - 14, bw + 52, 12);
+      c.fillStyle = HOT; c.font = mono(10); c.fillText("v₀ = 15 km/h", bx + bw + 32, top - 4);
+      c.strokeStyle = ACCENT; c.lineWidth = 1.6;
+      for (const side of [0, 1]) { c.beginPath(); let y = top; c.moveTo(bx + side * bw, y);
+        const full = Math.floor(nf), part = nf - full;
+        for (let k = 0; k < full; k++) { const fh = foldH * 0.25; c.lineTo(bx + side * bw + (side ? 1 : -1) * 10, y + fh / 2); c.lineTo(bx + side * bw, y + fh); y += fh; }
+        if (part > 0) { const fh = foldH * (1 - 0.75 * part); c.lineTo(bx + side * bw + (side ? 1 : -1) * 10 * part, y + fh / 2); c.lineTo(bx + side * bw, y + fh); y += fh; }
+        c.lineTo(bx + side * bw, base); c.stroke(); }
+      c.lineWidth = 1;
+      const px = w * 0.38, py = 18, pw = w * 0.57, ph = h - 64;
+      axes(c, px, py, pw, ph, "displacement [mm]", "force [kN]");
+      const F = (s) => s < 0.04 ? s / 0.04 * 1.0 : 0.55 + 0.12 * Math.sin(s * 2 * Math.PI * 6.5) * Math.exp(-0.3 * s);
+      c.strokeStyle = "rgba(11,61,145,.15)"; c.fillStyle = "rgba(11,61,145,.08)"; c.beginPath(); c.moveTo(px, py + ph);
+      const N = 200; for (let i = 0; i <= N * u; i++) { const s = i / N; c.lineTo(px + s * pw, py + ph - F(s) * (ph - 10)); }
+      c.lineTo(px + u * pw, py + ph); c.fill();
+      c.strokeStyle = ACCENT; c.lineWidth = 1.8; c.beginPath();
+      for (let i = 0; i <= N * u; i++) { const s = i / N; (i ? c.lineTo : c.moveTo).call(c, px + s * pw, py + ph - F(s) * (ph - 10)); } c.stroke(); c.lineWidth = 1;
+      const ym = py + ph - 0.55 * (ph - 10); c.setLineDash([4, 4]); c.strokeStyle = HOT; c.beginPath(); c.moveTo(px, ym); c.lineTo(px + pw, ym); c.stroke(); c.setLineDash([]);
+      c.fillStyle = HOT; c.font = mono(10); c.fillText("mean crush force", px + pw - 112, ym - 6);
+      c.fillStyle = "rgba(11,61,145,.9)"; c.fillText("absorbed energy", px + pw * 0.35, py + ph - 14);
+      readout(c, 16, h - 6 - 15, [["crush", (u * 100).toFixed(0) + " %"]]);
+    };
+  }
+
+  /* 5. Computer vision on a factory layout: scanning detector, boxes with confidence */
+  function vision(cv) {
+    let g = setup(cv);
+    const rnd = (s) => { let x = Math.sin(s) * 1e4; return x - Math.floor(x); };
+    const items = Array.from({ length: 9 }, (_, i) => ({ x: .06 + (i % 3) * .3 + rnd(i) * .08, y: .12 + Math.floor(i / 3) * .28 + rnd(i + 9) * .05,
+      w: .12 + rnd(i + 3) * .08, h: .12 + rnd(i + 5) * .06, r: [0, 90, 180, 270][i % 4], conf: (.86 + rnd(i + 7) * .13).toFixed(2), cls: ["filler", "labeler", "conveyor"][i % 3] }));
+    return (t) => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      c.strokeStyle = "#eef2f7"; for (let x = 0; x < w; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      const scan = ((t * 0.18) % 1.25) * w;
+      c.strokeStyle = "#64748b"; c.lineWidth = 1;
+      for (let k = 0; k < 2; k++) { c.beginPath(); c.moveTo(w * .03, h * (.4 + k * .28)); c.lineTo(w * .97, h * (.4 + k * .28)); c.stroke(); }
+      items.forEach((it) => {
+        const X = it.x * w, Y = it.y * h, W = it.w * w, H = it.h * h;
+        c.save(); c.translate(X + W / 2, Y + H / 2); c.rotate(it.r * Math.PI / 180);
+        c.strokeStyle = "#475569"; c.strokeRect(-W / 2.4, -H / 2.4, W / 1.2, H / 1.2);
+        c.beginPath(); c.arc(0, 0, Math.min(W, H) / 5, 0, 7); c.moveTo(-W / 2.4, 0); c.lineTo(W / 2.4, 0); c.stroke(); c.restore();
+        if (scan > X + W) {
+          c.strokeStyle = ACCENT; c.lineWidth = 1.6; c.strokeRect(X - 3, Y - 3, W + 6, H + 6); c.lineWidth = 1;
+          c.fillStyle = ACCENT; const lab = `${it.cls} ${it.conf} · ${it.r}°`; c.font = mono(9.5);
+          const tw = c.measureText(lab).width + 8; c.fillRect(X - 3, Y - 17, tw, 14); c.fillStyle = "#fff"; c.fillText(lab, X + 1, Y - 6);
+        }
+      });
+      c.fillStyle = "rgba(11,61,145,.10)"; c.fillRect(scan - 30, 0, 30, h); c.strokeStyle = ACCENT; c.beginPath(); c.moveTo(scan, 0); c.lineTo(scan, h); c.stroke();
+      const found = items.filter((it) => scan > (it.x + it.w) * w).length;
+      c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(w - 176, h - 40, 168, 34);
+      readout(c, w - 170, h - 27, [["detections", `${found} / ${items.length}`], ["pipeline", "classical + DL"]]);
+    };
+  }
+
+  const FACTORY = { fem, montecarlo, estimator, crash, vision };
+  const running = new Map();
+  document.querySelectorAll("canvas[data-diagram]").forEach((cv) => {
+    const make = FACTORY[cv.dataset.diagram]; if (!make) return;
+    let frame = make(cv), visible = false, t0 = performance.now();
+    const loop = (now) => { if (!visible) return; frame((now - t0) / 1000); requestAnimationFrame(loop); };
+    if (reduce) { frame(2.2); return; }
+    new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(loop); }, { threshold: 0.05 }).observe(cv);
+    running.set(cv, () => { frame = make(cv); });
+  });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => running.forEach((re) => re()), 150); });
+
+  // Clock in hero readout
+  const clock = document.getElementById("session"); const start = Date.now();
+  if (clock) setInterval(() => { const s = Math.floor((Date.now() - start) / 1000); clock.textContent = `${String(s / 60 | 0).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; }, 1000);
+})();
