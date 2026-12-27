@@ -16,10 +16,14 @@ EN = dict(
     desc="Ali Ayan Lakhani, M.Sc. Computational Mechanics student at TUM. CAE crash simulation and uncertainty quantification (AUDI), computer vision (Krones), nonlinear state estimation.",
     nav=[("work", "Work"), ("code", "Code"), ("experience", "Experience"), ("skills", "Skills"), ("contact", "Contact")],
     kicker="M.Sc. Computational Mechanics · TUM · Munich",
+    h1='A simulation is only as good as its <em>error bar</em>.',
+    sub=("Crash boxes at AUDI. A rotor blade with one sensor. A rescue drone in the Alps.", "One question every time: how far can we trust the answer?"),
+    see="See the work", rail=["Start", "Running", "Work", "Code", "Journey", "Skills", "Contact"],
+    wire_label="FIG.00 · compound VTOL, team airframe, wireframe",
     claim="I turn mechanics into reliable numbers: crash simulation, uncertainty quantification and state estimation.",
     lead="Simulation engineer in training with industry experience at AUDI AG (CAE crash simulation) and Krones AG (computer vision). I build the model, write the code that runs it, and check whether the answer can be trusted.",
     creds="AUDI · Krones · Wölfel · MathWorks  |  B.Sc. thesis 1.5  |  B.Sc. Mechatronics (Simulation)",
-    cv=("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf", "Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.pdf"),
+    cv=("CV · English [PDF]", "CV_Ali_Ayan_Lakhani_EN.pdf", "Lebenslauf · Deutsch [PDF]", "Lebenslauf_Ali_Ayan_Lakhani_DE.pdf"),
     hero_panel=("FIG.01 · Q4 cantilever, bending stress", "live", "hand-written canvas, no library", "session"),
     console=("My work, running", "FIG.01 · wind turbine blade with one MEMS sensor: particle filter vs. truth", "TUM × Wölfel Group · one MEMS accelerometer",
              "FIG.02 · my 3D A* reference flown by the multibody VTOL", "Figure 1, left: a rotor blade carries one MEMS accelerometer; my bootstrap particle filter recovers rotor azimuth and blade bending from it, starting from an unknown phase. Right: a 1.34 km corridor planned with 3D A* and flown by the Simscape Multibody drone through hover, transition and cruise. Both panels replay my own simulation output."),
@@ -49,7 +53,7 @@ EN = dict(
                       "Showed that the particle filter collapses at 25 Hz sampling (ESS < 1 %) while EKF and UKF stay accurate, and that a vertical rotor axis is unobservable for every filter.",
                       "Sensor placement study: best position 0.7–0.8 L along the beam."],
              stack="ukf · particle filter · sensor fusion · structural dynamics · python"),
-        dict(diagram="assets/img/pp_window_3d.png", src="MATLAB output", fig="FIG.05 · 3D A* reference through two walls, coloured by planned speed", meta=["TUM × MathWorks", "Software Lab", "my part: path planning"], status="03/2026 – 12/2026",
+        dict(diagram="assets/img/pp_window_3d.png", src='<a href="https://github.com/andreas-apostolatos/Software-Lab-2026-Virtual-Development-of-Multi-Modal-Locomotion-Robots" target="_blank" rel="noopener">team repo (private) →</a>', fig="FIG.05 · 3D A* reference through two walls, coloured by planned speed", meta=["TUM × MathWorks", "Software Lab", "my part: path planning"], status="03/2026 – 12/2026",
              title="3D path planning for an alpine rescue VTOL",
              text="The team built a compound VTOL in Simscape Multibody. I own the path planning: from start, goal and obstacle map to a flyable [X, Y, Z, V] reference that the flight controller follows.",
              bullets=["26-direction 3D A* on a voxel grid with a continuous clearance guarantee (d_safe = 1.5 m, exact box distance).",
@@ -105,10 +109,14 @@ DE = dict(
     desc="Ali Ayan Lakhani, Masterstudent Computational Mechanics an der TUM. CAE-Crashsimulation und Unsicherheitsquantifizierung (AUDI), Computer Vision (Krones), nichtlineare Zustandsschätzung.",
     nav=[("work", "Projekte"), ("code", "Code"), ("experience", "Werdegang"), ("skills", "Kenntnisse"), ("contact", "Kontakt")],
     kicker="M.Sc. Computational Mechanics · TUM · München",
+    h1='Eine Simulation ist nur so gut wie ihr <em>Fehlerbalken</em>.',
+    sub=("Crashboxen bei AUDI. Ein Rotorblatt mit einem Sensor. Eine Rettungsdrohne in den Alpen.", "Jedes Mal dieselbe Frage: Wie weit können wir dem Ergebnis trauen?"),
+    see="Zu den Projekten", rail=["Start", "Live", "Projekte", "Code", "Werdegang", "Kenntnisse", "Kontakt"],
+    wire_label="ABB.00 · Compound-VTOL, Team-Zelle, Drahtgitter",
     claim="Ich mache aus Mechanik belastbare Zahlen: Crashsimulation, Unsicherheitsquantifizierung und Zustandsschätzung.",
     lead="Angehender Simulationsingenieur mit Praxiserfahrung bei der AUDI AG (CAE-Crashsimulation) und der Krones AG (Computer Vision). Ich baue das Modell, schreibe den Code dazu und prüfe, ob man dem Ergebnis trauen kann.",
     creds="AUDI · Krones · Wölfel · MathWorks  |  Bachelorarbeit 1,5  |  B.Sc. Mechatronik (Simulation)",
-    cv=("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.pdf", "CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf"),
+    cv=("Lebenslauf · Deutsch [PDF]", "Lebenslauf_Ali_Ayan_Lakhani_DE.pdf", "CV · English [PDF]", "CV_Ali_Ayan_Lakhani_EN.pdf"),
     hero_panel=("ABB.01 · Q4-Kragbalken, Biegespannung", "live", "handgeschriebenes Canvas, ohne Bibliothek", "Sitzung"),
     console=("Meine Arbeit, live", "ABB.01 · Windturbinenblatt mit einem MEMS-Sensor: Partikelfilter vs. Wahrheit", "TUM × Wölfel Group · ein MEMS-Sensor",
              "ABB.02 · meine 3D-A*-Referenz, geflogen vom Mehrkörpermodell", "Abbildung 1, links: Ein Rotorblatt trägt einen einzigen MEMS-Sensor; mein Bootstrap-Partikelfilter rekonstruiert daraus Rotorwinkel und Blattbiegung, ausgehend von unbekannter Phase. Rechts: ein 1,34 km langer Korridor, mit 3D-A* geplant und vom Simscape-Multibody-Modell in Schwebeflug, Transition und Reiseflug geflogen. Beide Diagramme spielen meine eigenen Simulationsergebnisse ab."),
@@ -138,7 +146,7 @@ DE = dict(
                       "Nachweis, dass der Partikelfilter bei 25 Hz Abtastung kollabiert (ESS < 1 %), EKF und UKF dagegen genau bleiben, und dass eine vertikale Rotorachse für jeden Filter unbeobachtbar ist.",
                       "Studie zur Sensorposition: optimal bei 0,7–0,8 L."],
              stack="ukf · partikelfilter · sensorfusion · strukturdynamik · python"),
-        dict(diagram="assets/img/pp_window_3d.png", src="MATLAB-Ausgabe", fig="ABB.05 · 3D-A*-Referenz durch zwei Wände, eingefärbt nach Sollgeschwindigkeit", meta=["TUM × MathWorks", "Software Lab", "mein Teil: Pfadplanung"], status="03/2026 – 12/2026",
+        dict(diagram="assets/img/pp_window_3d.png", src='<a href="https://github.com/andreas-apostolatos/Software-Lab-2026-Virtual-Development-of-Multi-Modal-Locomotion-Robots" target="_blank" rel="noopener">Team-Repo (privat) →</a>', fig="ABB.05 · 3D-A*-Referenz durch zwei Wände, eingefärbt nach Sollgeschwindigkeit", meta=["TUM × MathWorks", "Software Lab", "mein Teil: Pfadplanung"], status="03/2026 – 12/2026",
              title="3D-Pfadplanung für eine alpine Rettungsdrohne (VTOL)",
              text="Das Team hat eine Compound-VTOL in Simscape Multibody aufgebaut. Mein Teil ist die Pfadplanung: von Start, Ziel und Hinderniskarte zu einer fliegbaren [X, Y, Z, V]-Referenz für den Flugregler.",
              bullets=["3D-A* mit 26 Richtungen auf einem Voxelgitter und kontinuierlicher Abstandsgarantie (d_safe = 1,5 m, exakter Quaderabstand).",
@@ -224,6 +232,8 @@ def page(L):
         f'<div><h3>{e(c)}</h3><p class="org">{e(d)}</p><p>{e(x)}</p></div></div>'
         for a, b, c, d, x, now in L["timeline"])
     caps = "".join(f'<div class="cap reveal"><h3>{e(h)}</h3><ul>{"".join(f"<li>{e(i)}</li>" for i in items)}</ul></div>' for h, items in L["caps"])
+    ids = ["top", "running", "work", "code", "experience", "skills", "contact"]
+    rail = "".join(f'<a href="#{i}" data-i="{k}"><b>{k:02d}</b><span>{e(n)}</span></a>' for k, (i, n) in enumerate(zip(ids, L["rail"])))
     term = "<br>".join(f"<span>{e(k)}:</span> {v}" for k, v in L["term"])
     return f"""<!DOCTYPE html>
 <html lang="{L['lang']}">
@@ -239,48 +249,53 @@ def page(L):
 <link rel="alternate" hreflang="en" href="https://aliayanlakhani.github.io/">
 <link rel="alternate" hreflang="de" href="https://aliayanlakhani.github.io/de.html">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<meta name="theme-color" content="#0a0f15">
 <link rel="stylesheet" href="assets/main.css">
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
-  <a href="#top" class="brand">ALI AYAN LAKHANI <i>/ COMPUTATIONAL MECHANICS</i></a>
+  <a href="#top" class="brand"><img src="assets/icon.svg" alt="" width="22" height="22">ALI AYAN LAKHANI <i>/ COMPUTATIONAL MECHANICS</i></a>
   <nav>{nav}</nav>
   <div class="lang">{lang}</div>
   <button class="menu" aria-label="Menu" onclick="document.body.classList.toggle('open')">☰</button>
 </div></header>
 
+<nav class="rail" aria-label="Sections">{rail}</nav>
 <main id="top" class="wrap">
-<section class="hero">
-  <div>
+<section class="hero" data-rail="0">
+  <div class="hero-text">
     <p class="kicker">{e(L['kicker'])}</p>
-    <h1>Ali Ayan Lakhani</h1>
-    <p class="claim">{e(L['claim'])}</p>
+    <h1>{L['h1']}</h1>
+    <p class="sub"><i>{e(L['sub'][0])}</i> <b>{e(L['sub'][1])}</b></p>
     <p class="lead">{e(L['lead'])}</p>
     <div class="actions">
-      <a class="btn primary" href="{cv[1]}" download>{e(cv[0])}</a>
-      <a class="btn" href="{cv[3]}" download>{e(cv[2])}</a>
-      <a class="btn" href="{LI}" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="{GH}" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn primary" href="#work">{e(L['see'])} ↓</a>
+      <a class="btn" href="{cv[1]}" target="_blank" rel="noopener">{e(cv[0])}</a>
+      <a class="btn" href="{cv[3]}" target="_blank" rel="noopener">{e(cv[2])}</a>
     </div>
     <p class="creds">{e(L['creds'])}</p>
+    <p class="socials"><a href="{LI}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="{GH}" target="_blank" rel="noopener">GitHub ↗</a><a href="mailto:{MAIL}">{MAIL}</a></p>
   </div>
+  <div class="hero-wire"><canvas data-diagram="wire" data-noplayer aria-label="{e(L['wire_label'])}" role="img"></canvas></div>
 </section>
-<section class="console">
-  <p class="console-title">▶ {e(L['console'][0])}</p>
-  <div class="console-grid">
+<section id="running" class="console" data-rail="1">
+  <p class="console-title"><span class="live-dot"></span>{e(L['console'][0])}</p>
+  <div class="tilt"><div class="console-grid">
     {panel("beamreal", L['console'][1], "● real data", L['console'][2], '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>')}
     {panel("flight", L['console'][3], "● real data", "path planning & perception: my part", '<a href="https://github.com/aliayanlakhani/vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>')}
-  </div>
+  </div></div>
   <p class="console-cap">{e(L['console'][4])}</p>
 </section>
 <div class="metrics reveal">{metrics}</div>
 
-<section id="work" class="chapter">{chapter_head(L['ch_work'])}{work}</section>
-<section id="code" class="chapter">{chapter_head(L['ch_code'])}<div class="grid">{code_cards}</div></section>
-<section id="experience" class="chapter">{chapter_head(L['ch_exp'])}<div class="timeline">{tl}</div></section>
-<section id="skills" class="chapter">{chapter_head(L['ch_skills'])}<div class="caps">{caps}</div></section>
-<section id="contact" class="chapter">{chapter_head(L['ch_contact'])}
+<section id="work" class="chapter" data-rail="2">{chapter_head(L['ch_work'])}{work}</section>
+<section id="code" class="chapter" data-rail="3">{chapter_head(L['ch_code'])}<div class="grid">{code_cards}</div></section>
+<section id="experience" class="chapter" data-rail="4">{chapter_head(L['ch_exp'])}<div class="timeline">{tl}</div></section>
+<section id="skills" class="chapter" data-rail="5">{chapter_head(L['ch_skills'])}<div class="caps">{caps}</div></section>
+<section id="contact" class="chapter" data-rail="6">{chapter_head(L['ch_contact'])}
   <div class="contact reveal"><div><h3>{e(L['contact_h'])}</h3><p>{e(L['contact_p'])}</p>
   <div class="actions"><a class="btn primary" href="mailto:{MAIL}">{e(L['mail_btn'])}</a><a class="btn" href="{cv[1]}" download>{e(cv[0])}</a></div></div>
   <div class="term">{term}</div></div>
@@ -294,6 +309,12 @@ def page(L):
 document.querySelectorAll('.nav nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
 const io=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{x.target.classList.add('in');io.unobserve(x.target)}}}}),{{threshold:.12}});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const rl=[...document.querySelectorAll('.rail a')];
+const ro=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{rl.forEach(a=>a.classList.toggle('on',a.dataset.i===x.target.dataset.rail))}}}}),{{rootMargin:'-45% 0px -50% 0px'}});
+document.querySelectorAll('[data-rail]').forEach(s=>ro.observe(s));
+const tilt=document.querySelector('.tilt');
+const onScroll=()=>{{if(!tilt)return;const r=tilt.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*0.9)));tilt.style.transform=`perspective(1400px) rotateX(${{(1-p)*14}}deg) scale(${{0.94+0.06*p}})`;}};
+addEventListener('scroll',onScroll,{{passive:true}});onScroll();
 </script>
 </body>
 </html>

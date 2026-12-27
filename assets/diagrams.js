@@ -2,9 +2,9 @@
    Each <canvas data-diagram="name"> gets an animation; animations pause when off-screen
    and render a single static frame if the user prefers reduced motion. */
 (() => {
-  const INK = "#0f172a", MUTED = "#94a3b8", LINE = "#e2e8f0", ACCENT = "#0b3d91", HOT = "#c2410c";
+  const INK = "#e6edf3", MUTED = "#7d8a99", LINE = "#223040", ACCENT = "#4cc2ff", HOT = "#ff8a3d", GOOD = "#3ddc97";
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mono = (s) => `${s}px "JetBrains Mono", ui-monospace, monospace`;
+  const mono = (s) => `${(s * 1.2).toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
 
   function setup(cv) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -16,8 +16,8 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   function stressColor(s) { // s in [-1,1] -> blue / white / orange
     const a = Math.min(1, Math.abs(s));
-    const [r, g, b] = s < 0 ? [11, 61, 145] : [194, 65, 12];
-    return `rgb(${lerp(241, r, a) | 0},${lerp(245, g, a) | 0},${lerp(249, b, a) | 0})`;
+    const [r, g, b] = s < 0 ? [76, 194, 255] : [255, 138, 61];
+    return `rgb(${lerp(28, r, a) | 0},${lerp(38, g, a) | 0},${lerp(50, b, a) | 0})`;
   }
   function axes(c, x, y, w, h, xl, yl) {
     c.strokeStyle = MUTED; c.lineWidth = 1; c.beginPath();
@@ -27,7 +27,7 @@
   }
   function readout(c, x, y, rows) {
     c.font = mono(10.5);
-    rows.forEach(([k, v], i) => { c.fillStyle = MUTED; c.fillText(k, x, y + i * 15); c.fillStyle = INK; c.fillText(v, x + 92, y + i * 15); });
+    rows.forEach(([k, v], i) => { c.fillStyle = MUTED; c.fillText(k, x, y + i * 17); c.fillStyle = INK; c.fillText(v, x + 112, y + i * 17); });
   }
 
   /* 1. FE cantilever: Q4 mesh, oscillating tip load, bending stress contour */
@@ -42,13 +42,13 @@
       const slope = (x) => amp * (6 * x - 3 * x * x) / 2 / L;
       const node = (i, j) => { const xi = i / nx, yy = (j / ny - 0.5) * H, th = Math.atan(slope(xi));
         return [x0 + xi * L - yy * Math.sin(th), y0 + H / 2 + yy * Math.cos(th) + v(xi)]; };
-      c.fillStyle = "#cbd5e1"; c.fillRect(x0 - 14, y0 - 22, 14, H + 44);
+      c.fillStyle = "#3a4756"; c.fillRect(x0 - 14, y0 - 22, 14, H + 44);
       c.strokeStyle = MUTED; for (let k = -2; k < 9; k++) { c.beginPath(); c.moveTo(x0 - 14, y0 - 22 + k * 9); c.lineTo(x0 - 24, y0 - 12 + k * 9); c.stroke(); }
       for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
         const p = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)];
         const s = -Math.sign(amp) * (1 - (i + 0.5) / nx) * ((j + 0.5) / ny - 0.5) * 2 * Math.min(1, Math.abs(amp) / (h * 0.2)) * 1.6;
         c.beginPath(); p.forEach(([a, b], k) => k ? c.lineTo(a, b) : c.moveTo(a, b)); c.closePath();
-        c.fillStyle = stressColor(s); c.fill(); c.strokeStyle = "rgba(15,23,42,.35)"; c.lineWidth = .6; c.stroke();
+        c.fillStyle = stressColor(s); c.fill(); c.strokeStyle = "rgba(0,0,0,.45)"; c.lineWidth = .6; c.stroke();
       }
       const [tx, ty] = node(nx, ny / 2);
       c.strokeStyle = HOT; c.lineWidth = 2; c.beginPath(); c.moveTo(tx + 26, ty - Math.sign(amp || 1) * 34); c.lineTo(tx + 26, ty); c.stroke();
@@ -116,7 +116,7 @@
       const px = w * 0.44, py = 18, pw = w * 0.52, ph = h - 64;
       axes(c, px, py, pw, ph, "time", "θ [rad]");
       const Y = (a) => py + ph / 2 - a / 1.4 * (ph / 2 - 6), X = (i) => px + i / 360 * pw;
-      c.fillStyle = "rgba(11,61,145,.12)"; c.beginPath();
+      c.fillStyle = "rgba(76,194,255,.12)"; c.beginPath();
       hist.forEach(([, e, s], i) => (i ? c.lineTo : c.moveTo).call(c, X(i), Y(e + 2 * s)));
       for (let i = hist.length - 1; i >= 0; i--) c.lineTo(X(i), Y(hist[i][1] - 2 * hist[i][2])); c.fill();
       for (const [idx, col, dash] of [[0, INK, []], [1, ACCENT, [4, 3]]]) {
@@ -137,10 +137,10 @@
       const cyc = (t % 7) / 5.5, u = Math.min(1, cyc); // crush progress
       const bx = w * 0.12, bw = Math.min(70, w * 0.12), base = h - 30, L0 = h - 80, L = L0 * (1 - 0.7 * u);
       const folds = 9, foldH = L0 / folds, crushed = u * 0.7 * L0, nf = crushed / (foldH * 0.75);
-      c.fillStyle = "#cbd5e1"; c.fillRect(bx - 20, base, bw + 40, 8);
+      c.fillStyle = "#3a4756"; c.fillRect(bx - 20, base, bw + 40, 8);
       const top = base - L;
       c.fillStyle = INK; c.fillRect(bx - 26, top - 14, bw + 52, 12);
-      c.fillStyle = HOT; c.font = mono(10); c.fillText("v₀ = 15 km/h", bx + bw + 32, top - 4);
+      c.fillStyle = HOT; c.font = mono(10); c.fillText("v₀ = 15 km/h", bx - 26, top - 20);
       c.strokeStyle = ACCENT; c.lineWidth = 1.6;
       for (const side of [0, 1]) { c.beginPath(); let y = top; c.moveTo(bx + side * bw, y);
         const full = Math.floor(nf), part = nf - full;
@@ -148,17 +148,20 @@
         if (part > 0) { const fh = foldH * (1 - 0.75 * part); c.lineTo(bx + side * bw + (side ? 1 : -1) * 10 * part, y + fh / 2); c.lineTo(bx + side * bw, y + fh); y += fh; }
         c.lineTo(bx + side * bw, base); c.stroke(); }
       c.lineWidth = 1;
-      const px = w * 0.38, py = 18, pw = w * 0.57, ph = h - 64;
-      axes(c, px, py, pw, ph, "displacement [mm]", "force [kN]");
+      const px = w * 0.46, py = 18, pw = w * 0.5, ph = h - 64;
+      axes(c, px, py, pw, ph, "displacement", "force");
       const F = (s) => s < 0.04 ? s / 0.04 * 1.0 : 0.55 + 0.12 * Math.sin(s * 2 * Math.PI * 6.5) * Math.exp(-0.3 * s);
-      c.strokeStyle = "rgba(11,61,145,.15)"; c.fillStyle = "rgba(11,61,145,.08)"; c.beginPath(); c.moveTo(px, py + ph);
+      c.strokeStyle = "rgba(76,194,255,.15)"; c.fillStyle = "rgba(76,194,255,.08)"; c.beginPath(); c.moveTo(px, py + ph);
       const N = 200; for (let i = 0; i <= N * u; i++) { const s = i / N; c.lineTo(px + s * pw, py + ph - F(s) * (ph - 10)); }
       c.lineTo(px + u * pw, py + ph); c.fill();
       c.strokeStyle = ACCENT; c.lineWidth = 1.8; c.beginPath();
       for (let i = 0; i <= N * u; i++) { const s = i / N; (i ? c.lineTo : c.moveTo).call(c, px + s * pw, py + ph - F(s) * (ph - 10)); } c.stroke(); c.lineWidth = 1;
       const ym = py + ph - 0.55 * (ph - 10); c.setLineDash([4, 4]); c.strokeStyle = HOT; c.beginPath(); c.moveTo(px, ym); c.lineTo(px + pw, ym); c.stroke(); c.setLineDash([]);
-      c.fillStyle = HOT; c.font = mono(10); c.fillText("mean crush force", px + pw - 112, ym - 6);
-      c.fillStyle = "rgba(11,61,145,.9)"; c.fillText("absorbed energy", px + pw * 0.35, py + ph - 14);
+      c.font = mono(10); c.setLineDash([4, 4]); c.strokeStyle = HOT; c.beginPath(); c.moveTo(px + pw - 168, py + 8); c.lineTo(px + pw - 146, py + 8); c.stroke(); c.setLineDash([]);
+      c.fillStyle = HOT; c.fillText("mean crush force", px + pw - 140, py + 12);
+      c.strokeStyle = ACCENT; c.lineWidth = 1.8; c.beginPath(); c.moveTo(px + pw - 168, py + 26); c.lineTo(px + pw - 146, py + 26); c.stroke(); c.lineWidth = 1;
+      c.fillStyle = ACCENT; c.fillText("crush force", px + pw - 140, py + 30);
+      c.fillStyle = "rgba(76,194,255,.9)"; c.fillText("absorbed energy", px + 12, py + ph - 8);
       readout(c, 16, h - 6 - 15, [["crush", (u * 100).toFixed(0) + " %"]]);
     };
   }
@@ -171,7 +174,7 @@
       w: .12 + rnd(i + 3) * .08, h: .12 + rnd(i + 5) * .06, r: [0, 90, 180, 270][i % 4], conf: (.86 + rnd(i + 7) * .13).toFixed(2), cls: ["filler", "labeler", "conveyor"][i % 3] }));
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
-      c.strokeStyle = "#eef2f7"; for (let x = 0; x < w; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      c.strokeStyle = "#151e28"; for (let x = 0; x < w; x += 16) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
       for (let y = 0; y < h; y += 16) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
       const scan = ((t * 0.18) % 1.25) * w;
       c.strokeStyle = "#64748b"; c.lineWidth = 1;
@@ -179,18 +182,18 @@
       items.forEach((it) => {
         const X = it.x * w, Y = it.y * h, W = it.w * w, H = it.h * h;
         c.save(); c.translate(X + W / 2, Y + H / 2); c.rotate(it.r * Math.PI / 180);
-        c.strokeStyle = "#475569"; c.strokeRect(-W / 2.4, -H / 2.4, W / 1.2, H / 1.2);
+        c.strokeStyle = "#6b7c8f"; c.strokeRect(-W / 2.4, -H / 2.4, W / 1.2, H / 1.2);
         c.beginPath(); c.arc(0, 0, Math.min(W, H) / 5, 0, 7); c.moveTo(-W / 2.4, 0); c.lineTo(W / 2.4, 0); c.stroke(); c.restore();
         if (scan > X + W) {
           c.strokeStyle = ACCENT; c.lineWidth = 1.6; c.strokeRect(X - 3, Y - 3, W + 6, H + 6); c.lineWidth = 1;
           c.fillStyle = ACCENT; const lab = `${it.cls} ${it.conf} · ${it.r}°`; c.font = mono(9.5);
-          const tw = c.measureText(lab).width + 8; c.fillRect(X - 3, Y - 17, tw, 14); c.fillStyle = "#fff"; c.fillText(lab, X + 1, Y - 6);
+          const tw = c.measureText(lab).width + 8; c.fillRect(X - 3, Y - 17, tw, 14); c.fillStyle = "#04121c"; c.fillText(lab, X + 1, Y - 6);
         }
       });
-      c.fillStyle = "rgba(11,61,145,.10)"; c.fillRect(scan - 30, 0, 30, h); c.strokeStyle = ACCENT; c.beginPath(); c.moveTo(scan, 0); c.lineTo(scan, h); c.stroke();
+      c.fillStyle = "rgba(76,194,255,.10)"; c.fillRect(scan - 30, 0, 30, h); c.strokeStyle = ACCENT; c.beginPath(); c.moveTo(scan, 0); c.lineTo(scan, h); c.stroke();
       const found = items.filter((it) => scan > (it.x + it.w) * w).length;
-      c.fillStyle = "rgba(255,255,255,.92)"; c.fillRect(w - 176, h - 40, 168, 34);
-      readout(c, w - 170, h - 27, [["detections", `${found} / ${items.length}`], ["pipeline", "classical + DL"]]);
+      c.fillStyle = "rgba(10,15,21,.92)"; c.fillRect(w - 250, h - 50, 242, 44);
+      readout(c, w - 242, h - 32, [["detections", `${found} / ${items.length}`], ["pipeline", "classical + DL"]]);
     };
   }
 
@@ -213,13 +216,13 @@
 
       // turbine
       const R = Math.min(h * 0.36, w * 0.15), cx = R + 28, cy = R + 30, base = h - 26;
-      c.fillStyle = "#e2e8f0"; c.fillRect(cx - 40, base, 80, 3);
-      c.fillStyle = "#cbd5e1"; c.beginPath(); c.moveTo(cx - 7, base); c.lineTo(cx - 3, cy + 6); c.lineTo(cx + 3, cy + 6); c.lineTo(cx + 7, base); c.fill();
-      c.fillStyle = "rgba(11,61,145,.10)"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R * 1.04, -aH - 2 * sd - Math.PI / 2, -aH + 2 * sd - Math.PI / 2); c.fill();
+      c.fillStyle = "#2a3542"; c.fillRect(cx - 40, base, 80, 3);
+      c.fillStyle = "#3a4756"; c.beginPath(); c.moveTo(cx - 7, base); c.lineTo(cx - 3, cy + 6); c.lineTo(cx + 3, cy + 6); c.lineTo(cx + 7, base); c.fill();
+      c.fillStyle = "rgba(76,194,255,.10)"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R * 1.04, -aH - 2 * sd - Math.PI / 2, -aH + 2 * sd - Math.PI / 2); c.fill();
       for (let b = 0; b < 3; b++) {
         const ang = a + b * 2 * Math.PI / 3 + Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang);
         const bend = b === 0 ? q / 25 * R * 0.08 : 0;           // sensor blade: recorded bending, scaled for visibility
-        c.fillStyle = b === 0 ? INK : "#475569"; c.beginPath();
+        c.fillStyle = b === 0 ? INK : "#6b7c8f"; c.beginPath();
         const pts = [[0.08, 0.06], [0.25, 0.085], [1.0, 0.02], [1.0, -0.005], [0.25, -0.04], [0.08, -0.04]];
         pts.forEach(([r, wd], i) => { const off = wd * R + bend * r * r; const x = cx + r * R * ca - off * sa, y = cy - r * R * sa - off * ca; i ? c.lineTo(x, y) : c.moveTo(x, y); });
         c.closePath(); c.fill();
@@ -228,7 +231,7 @@
       }
       c.strokeStyle = ACCENT; c.setLineDash([4, 3]); c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx, cy);
       c.lineTo(cx + R * 1.08 * Math.cos(aH + Math.PI / 2), cy - R * 1.08 * Math.sin(aH + Math.PI / 2)); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
-      c.fillStyle = "#334155"; c.beginPath(); c.ellipse(cx + 9, cy, 13, 7, 0, 0, 7); c.fill();
+      c.fillStyle = "#56687c"; c.beginPath(); c.ellipse(cx + 9, cy, 13, 7, 0, 0, 7); c.fill();
       c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill();
       const err = Math.abs(((aH - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
       readout(c, 12, 16, [["t", D.t[k].toFixed(1) + " s"], ["ψ error", err.toFixed(2) + "°"]]);
@@ -239,7 +242,7 @@
       axes(c, px, py, pw, ph, "last 5 s", "blade bending [mm]");
       const WIN = 250, i0 = Math.max(0, Math.floor(fi) - WIN), X = (i) => px + (i - Math.max(0, fi - WIN)) / WIN * pw, Y = (v) => py + ph - (v - qmin) / (qmax - qmin) * ph;
       c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip();
-      c.fillStyle = "rgba(11,61,145,.14)"; c.beginPath();
+      c.fillStyle = "rgba(76,194,255,.14)"; c.beginPath();
       for (let i = i0; i <= k; i++) (i > i0 ? c.lineTo : c.moveTo).call(c, X(i), Y(D.q_hat[i] + 2 * D.q_std[i]));
       for (let i = k; i >= i0; i--) c.lineTo(X(i), Y(D.q_hat[i] - 2 * D.q_std[i])); c.fill();
       for (const [arr, col, dash] of [[D.q, INK, []], [D.q_hat, ACCENT, [4, 2]]]) {
@@ -266,7 +269,7 @@
     c = Math.cos(yaw); s = Math.sin(yaw); [x, y] = [c * x - s * y, s * x + c * y];
     return [x, y, z];
   }
-  function renderVTOL(c, cx, cy, scale, att, camAz, camEl, rotorAng) {
+  function renderVTOL(c, cx, cy, scale, att, camAz, camEl, rotorAng, wire) {
     if (!VTOL) return;
     const tris = [], L = [0.35, -0.45, 0.82];
     const ca = Math.cos(camAz), sa = Math.sin(camAz), ce = Math.cos(camEl), se = Math.sin(camEl);
@@ -283,7 +286,7 @@
       }
     };
     const body = (l) => { const g = 120 + 120 * l | 0; return `rgb(${g - 18},${g - 10},${g})`; };
-    const prop = (l) => `rgba(11,61,145,${0.55 + 0.35 * l})`;
+    const prop = (l) => `rgba(76,194,255,${0.55 + 0.35 * l})`;
     add("fuselage", (p) => p, body);
     add("nacelle", (p) => p, body);
     for (const part of ["secondaryrotor_top", "secondaryrotor_bot"])            // nose propeller, spins about the x axis
@@ -291,6 +294,14 @@
     for (const k of [0, 1])                                                       // main lift rotor, two blades, spins about z
       add("primaryrotor", ([x, y, z]) => { const a = rotorAng + k * Math.PI, cR = Math.cos(a), sR = Math.sin(a); return [cR * x - sR * y, sR * x + cR * y, z + 0.17]; }, prop);
     tris.sort((p, q) => p[3] - q[3]);
+    if (wire) {
+      c.lineWidth = 0.6;
+      for (const [a, b, d, z] of tris) {
+        c.strokeStyle = `rgba(76,194,255,${(0.10 + 0.28 * Math.max(0, Math.min(1, 0.5 + z))).toFixed(3)})`; c.beginPath();
+        c.moveTo(cx + a[0] * scale, cy - a[1] * scale); c.lineTo(cx + b[0] * scale, cy - b[1] * scale); c.lineTo(cx + d[0] * scale, cy - d[1] * scale); c.closePath(); c.stroke();
+      }
+      return;
+    }
     for (const [a, b, d, , col] of tris) {
       c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 0.4; c.beginPath();
       c.moveTo(cx + a[0] * scale, cy - a[1] * scale); c.lineTo(cx + b[0] * scale, cy - b[1] * scale); c.lineTo(cx + d[0] * scale, cy - d[1] * scale);
@@ -331,24 +342,69 @@
       pitchS += (-gamma * 0.8 - pitchS) * 0.1;
       const ox = split + (w - split) / 2, oy = h * 0.46, sc = Math.min(w - split, h) * 0.78;
       c.strokeStyle = LINE; c.beginPath(); c.moveTo(split + 6, py); c.lineTo(split + 6, h - 12); c.stroke();
-      c.fillStyle = "rgba(15,23,42,.06)"; c.beginPath(); c.ellipse(ox, h - 46, sc * 0.33, 7, 0, 0, 7); c.fill();
+      c.fillStyle = "rgba(255,255,255,.05)"; c.beginPath(); c.ellipse(ox, h - 46, sc * 0.33, 7, 0, 0, 7); c.fill();
       renderVTOL(c, ox, oy, sc, { yaw: 0, pitch: pitchS, roll: 0 }, -2.3 + 0.25 * Math.sin(t * 0.2), 0.42, t * 9);
       readout(c, split + 18, h - 44, [["regime", names[reg]], ["speed", `${v.toFixed(1)} m/s`], ["track error", `${sampleAt(S.err, fi).toFixed(2)} m`]]);
       c.fillStyle = MUTED; c.font = mono(9); c.fillText("team airframe geometry (STEP)", split + 18, py + 10);
     };
   }
 
-  const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight };
-  const running = new Map(), T0 = +new URLSearchParams(location.search).get("t0") || 0;
+  function wire(cv) {
+    let g = setup(cv);
+    return (t) => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      const az = (t * 0.22) % (2 * Math.PI), cx = w / 2, cy = h * 0.5, sc = Math.min(w, h) * 1.05;
+      c.strokeStyle = "rgba(76,194,255,.10)"; c.lineWidth = 1;
+      for (let r = 1; r <= 3; r++) { c.beginPath(); c.ellipse(cx, h * 0.78, sc * 0.16 * r, sc * 0.035 * r, 0, 0, 7); c.stroke(); }
+      renderVTOL(c, cx, cy, sc, { yaw: 0, pitch: 0.04 * Math.sin(t * 0.7), roll: 0.05 * Math.sin(t * 0.5) }, az, 0.38, t * 6, true);
+      c.font = mono(9.5); c.fillStyle = MUTED;
+      c.fillText("COMPOUND VTOL · TEAM AIRFRAME (STEP)", 8, 16);
+      c.textAlign = "right"; c.fillText(`AZ ${String(Math.round(az * 180 / Math.PI)).padStart(3, "0")}°`, w - 8, h - 10); c.textAlign = "left";
+    };
+  }
+
+  const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight, wire };
+  const T0 = +new URLSearchParams(location.search).get("t0") || 0;
+  const S = window.SHOWCASE || {};
+  const PERIOD = {
+    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22,
+    beamreal: S.beam ? (S.beam.t.length - 1 + 40) / (50 * 0.35) : 30,
+    flight: S.drone ? (S.drone.multi_regime_corridor.t.length - 1 + 25) / 6 : 30,
+  };
+  const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const players = [];
   document.querySelectorAll("canvas[data-diagram]").forEach((cv) => {
-    const make = FACTORY[cv.dataset.diagram]; if (!make) return;
-    let frame = make(cv), visible = false, t0 = performance.now();
-    const loop = (now) => { if (!visible) return; frame((now - t0) / 1000 + T0); requestAnimationFrame(loop); };
-    if (reduce) { frame(2.2); return; }
-    new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(loop); }, { threshold: 0.05 }).observe(cv);
-    running.set(cv, () => { frame = make(cv); });
+    const name = cv.dataset.diagram, make = FACTORY[name]; if (!make) return;
+    const P = PERIOD[name] || 20;
+    const st = { frame: make(cv), t: T0 % P, playing: !reduce, speed: 1, visible: false, drag: false, last: 0 };
+    let ui = null;
+    if (!cv.hasAttribute("data-noplayer")) {
+      ui = document.createElement("div"); ui.className = "player";
+      ui.innerHTML = '<button class="pp" aria-label="Play or pause">❚❚</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub timeline"><span class="tc">00:00</span><button class="sp" aria-label="Playback speed">1×</button>';
+      cv.insertAdjacentElement("afterend", ui);
+      const [pp, rg, , sp] = ui.children;
+      const sync = () => { pp.textContent = st.playing ? "❚❚" : "▶"; };
+      pp.onclick = () => { st.playing = !st.playing; sync(); };
+      sp.onclick = () => { st.speed = { 0.5: 1, 1: 2, 2: 4, 4: 0.5 }[st.speed]; sp.textContent = st.speed + "×"; };
+      rg.addEventListener("pointerdown", () => { st.drag = true; });
+      rg.addEventListener("input", () => { st.t = rg.value / 1000 * P; st.frame(st.t); ui.children[2].textContent = fmt(st.t); });
+      addEventListener("pointerup", () => { st.drag = false; });
+      sync();
+      if (reduce) st.playing = false;
+    }
+    const tick = (now) => {
+      if (!st.visible) return;
+      const dt = st.last ? Math.min(0.1, (now - st.last) / 1000) : 0; st.last = now;
+      if (st.playing && !st.drag) st.t = (st.t + dt * st.speed) % P;
+      st.frame(st.t);
+      if (ui && !st.drag) { ui.children[1].value = Math.round(st.t / P * 1000); ui.children[2].textContent = fmt(st.t); }
+      requestAnimationFrame(tick);
+    };
+    st.frame(st.t);
+    new IntersectionObserver(([e]) => { const was = st.visible; st.visible = e.isIntersecting; if (st.visible && !was) { st.last = 0; requestAnimationFrame(tick); } }, { threshold: 0.05 }).observe(cv);
+    players.push(() => { st.frame = make(cv); st.frame(st.t); });
   });
-  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => running.forEach((re) => re()), 150); });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => players.forEach((re) => re()), 150); });
 
   // Clock in hero readout
   const clock = document.getElementById("session"); const start = Date.now();
