@@ -203,6 +203,7 @@ def page(L):
 <html lang="{L['lang']}">
 <head>
 <meta charset="UTF-8">
+<script>document.documentElement.classList.add('js')</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{e(L['title'])}</title>
 <meta name="description" content="{e(L['desc'])}">
