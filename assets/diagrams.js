@@ -194,74 +194,124 @@
     };
   }
 
-  /* 6. REAL DATA: rotating beam, bootstrap particle filter on the baseline case (Wölfel project) */
+  /* Smooth sampling of recorded data: fractional index with linear interpolation (angles unwrapped). */
+  const sampleAt = (arr, f) => { const i = Math.floor(f), a = arr[Math.min(i, arr.length - 1)], b = arr[Math.min(i + 1, arr.length - 1)]; return a + (b - a) * (f - i); };
+  const unwrap = (arr) => { const out = [arr[0]]; for (let i = 1; i < arr.length; i++) { let d = arr[i] - arr[i - 1]; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); out.push(out[i - 1] + d); } return out; };
+
+  /* 6. REAL DATA: wind turbine rotor with a MEMS sensor on one blade (TUM × Wölfel project).
+     Rotor angle and blade bending are the recorded truth and particle-filter estimate. */
   function beamreal(cv) {
     let g = setup(cv);
     const D = (window.SHOWCASE || {}).beam; if (!D) return () => {};
-    const n = D.t.length, qmin = Math.min(...D.q) - 3, qmax = Math.max(...D.q) + 3;
-    const wrap = (a) => ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    const n = D.t.length, psi = unwrap(D.psi), psiH = unwrap(D.psi_hat);
+    const qmin = Math.min(...D.q) - 3, qmax = Math.max(...D.q) + 3, SPEED = 0.35; // 0.35x real time
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
-      const k = Math.min(n - 1, Math.floor((t * 50 * 0.6) % (n + 60)));
-      const R = Math.min(h * 0.36, w * 0.14), cx = R + 24, cy = h / 2 - 6;
-      c.setLineDash([2, 4]); c.strokeStyle = MUTED; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke(); c.setLineDash([]);
-      const ray = (a, col, lw, dash) => { c.strokeStyle = col; c.lineWidth = lw; c.setLineDash(dash); c.beginPath(); c.moveTo(cx, cy);
-        c.lineTo(cx + R * Math.cos(a), cy - R * Math.sin(a)); c.stroke(); c.setLineDash([]); c.lineWidth = 1; };
-      const sd = D.psi_std[k];
-      c.fillStyle = "rgba(11,61,145,.12)"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R, -D.psi_hat[k] - 2 * sd, -D.psi_hat[k] + 2 * sd); c.fill();
-      ray(D.psi[k], INK, 3, []); ray(D.psi_hat[k], ACCENT, 1.5, [5, 3]);
-      c.fillStyle = HOT; c.fillRect(cx + 0.8 * R * Math.cos(D.psi[k]) - 4, cy - 0.8 * R * Math.sin(D.psi[k]) - 4, 8, 8);
-      c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, 5, 0, 7); c.fill();
-      const err = Math.abs(wrap(D.psi_hat[k] - D.psi[k])) * 180 / Math.PI;
-      readout(c, 14, h - 34, [["t", D.t[k].toFixed(2) + " s"], ["ψ error", err.toFixed(2) + "°"]]);
-      const px = cx + R + 54, py = 16, pw = w - px - 14, ph = h - 52;
-      axes(c, px, py, pw, ph, "time [s]", "bending q [mm]");
-      const X = (i) => px + i / (n - 1) * pw, Y = (q) => py + ph - (q - qmin) / (qmax - qmin) * ph;
+      const f = ((t * 50 * SPEED) % (n - 1 + 40));
+      const fi = Math.min(f, n - 1), k = Math.floor(fi);
+      const a = sampleAt(psi, fi), aH = sampleAt(psiH, fi), q = sampleAt(D.q, fi), sd = sampleAt(D.psi_std, fi);
+
+      // turbine
+      const R = Math.min(h * 0.36, w * 0.15), cx = R + 28, cy = R + 30, base = h - 26;
+      c.fillStyle = "#e2e8f0"; c.fillRect(cx - 40, base, 80, 3);
+      c.fillStyle = "#cbd5e1"; c.beginPath(); c.moveTo(cx - 7, base); c.lineTo(cx - 3, cy + 6); c.lineTo(cx + 3, cy + 6); c.lineTo(cx + 7, base); c.fill();
+      c.fillStyle = "rgba(11,61,145,.10)"; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, R * 1.04, -aH - 2 * sd - Math.PI / 2, -aH + 2 * sd - Math.PI / 2); c.fill();
+      for (let b = 0; b < 3; b++) {
+        const ang = a + b * 2 * Math.PI / 3 + Math.PI / 2, ca = Math.cos(ang), sa = Math.sin(ang);
+        const bend = b === 0 ? q / 25 * R * 0.08 : 0;           // sensor blade: recorded bending, scaled for visibility
+        c.fillStyle = b === 0 ? INK : "#475569"; c.beginPath();
+        const pts = [[0.08, 0.06], [0.25, 0.085], [1.0, 0.02], [1.0, -0.005], [0.25, -0.04], [0.08, -0.04]];
+        pts.forEach(([r, wd], i) => { const off = wd * R + bend * r * r; const x = cx + r * R * ca - off * sa, y = cy - r * R * sa - off * ca; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+        c.closePath(); c.fill();
+        if (b === 0) { const r = 0.8, off = bend * r * r; const x = cx + r * R * ca - off * sa, y = cy - r * R * sa - off * ca;
+          c.fillStyle = HOT; c.fillRect(x - 4, y - 4, 8, 8); c.font = mono(9); c.fillText("MEMS", x + 7, y - 5); }
+      }
+      c.strokeStyle = ACCENT; c.setLineDash([4, 3]); c.lineWidth = 1.4; c.beginPath(); c.moveTo(cx, cy);
+      c.lineTo(cx + R * 1.08 * Math.cos(aH + Math.PI / 2), cy - R * 1.08 * Math.sin(aH + Math.PI / 2)); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
+      c.fillStyle = "#334155"; c.beginPath(); c.ellipse(cx + 9, cy, 13, 7, 0, 0, 7); c.fill();
+      c.fillStyle = INK; c.beginPath(); c.arc(cx, cy, 6, 0, 7); c.fill();
+      const err = Math.abs(((aH - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * 180 / Math.PI;
+      readout(c, 12, 16, [["t", D.t[k].toFixed(1) + " s"], ["ψ error", err.toFixed(2) + "°"]]);
+      c.font = mono(9.5); c.fillStyle = ACCENT; c.fillText("- - estimated azimuth", 12, h - 8);
+
+      // bending plot
+      const px = cx + R + 50, py = 16, pw = w - px - 14, ph = h - 52;
+      axes(c, px, py, pw, ph, "last 5 s", "blade bending [mm]");
+      const WIN = 250, i0 = Math.max(0, Math.floor(fi) - WIN), X = (i) => px + (i - Math.max(0, fi - WIN)) / WIN * pw, Y = (v) => py + ph - (v - qmin) / (qmax - qmin) * ph;
+      c.save(); c.beginPath(); c.rect(px, py, pw, ph); c.clip();
       c.fillStyle = "rgba(11,61,145,.14)"; c.beginPath();
-      for (let i = 0; i <= k; i++) (i ? c.lineTo : c.moveTo).call(c, X(i), Y(D.q_hat[i] + 2 * D.q_std[i]));
-      for (let i = k; i >= 0; i--) c.lineTo(X(i), Y(D.q_hat[i] - 2 * D.q_std[i])); c.fill();
+      for (let i = i0; i <= k; i++) (i > i0 ? c.lineTo : c.moveTo).call(c, X(i), Y(D.q_hat[i] + 2 * D.q_std[i]));
+      for (let i = k; i >= i0; i--) c.lineTo(X(i), Y(D.q_hat[i] - 2 * D.q_std[i])); c.fill();
       for (const [arr, col, dash] of [[D.q, INK, []], [D.q_hat, ACCENT, [4, 2]]]) {
         c.strokeStyle = col; c.setLineDash(dash); c.lineWidth = 1.3; c.beginPath();
-        for (let i = 0; i <= k; i++) (i ? c.lineTo : c.moveTo).call(c, X(i), Y(arr[i])); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
+        for (let i = i0; i <= k; i++) (i > i0 ? c.lineTo : c.moveTo).call(c, X(i), Y(arr[i]));
+        c.lineTo(X(fi), Y(sampleAt(arr, fi))); c.stroke(); c.setLineDash([]); c.lineWidth = 1;
       }
+      c.fillStyle = HOT; c.beginPath(); c.arc(X(fi), Y(q), 3, 0, 7); c.fill(); c.restore();
       c.font = mono(10); c.fillStyle = INK; c.fillText("— truth", px + pw - 150, py + 12); c.fillStyle = ACCENT; c.fillText("- - PF estimate ±2σ", px + pw - 150, py + 26);
       readout(c, px + 8, h - 12, [["N = 2000", `ψ RMSE ${D.metrics.psi_rmse_deg}° · q RMSE ${D.metrics.q_rmse_mm} mm`]]);
     };
   }
 
-  /* 7. REAL DATA: VTOL drone, A* plan vs. flown multibody trajectory (TUM Software Lab x MathWorks) */
+  /* 7. REAL DATA: tilt-rotor VTOL drone flying the recorded trajectory (TUM Software Lab × MathWorks).
+     Nacelle tilt follows the flight regime: vertical in hover, tilting in transition, forward in cruise. */
   function flight(cv) {
     let g = setup(cv);
     const S = ((window.SHOWCASE || {}).drone || {}).multi_regime_corridor; if (!S) return () => {};
-    const n = S.t.length, xmax = Math.max(...S.x, ...S.xp), zmin = Math.min(...S.z) - 0.5, zmax = Math.max(...S.z) + 1, vmax = Math.max(...S.v) * 1.1;
-    const names = ["", "hover", "transition", "cruise"];
+    const n = S.t.length, xmax = Math.max(...S.x, ...S.xp), zmin = Math.min(...S.z) - 0.5, zmax = Math.max(...S.z) + 1.5;
+    const names = ["", "hover", "transition", "cruise"], SPEED = 7; // samples per second
+    let tilt = 0;
+    function drawDrone(c, x, y, s, pitch, nac, spin) {
+      c.save(); c.translate(x, y); c.rotate(-pitch);
+      c.fillStyle = INK; c.beginPath(); c.ellipse(0, 0, 18 * s, 4.5 * s, 0, 0, 7); c.fill();           // fuselage
+      c.fillStyle = "#334155"; c.fillRect(-4 * s, -1.5 * s, 14 * s, 3 * s);                              // wing (side view)
+      c.beginPath(); c.moveTo(-17 * s, -2 * s); c.lineTo(-22 * s, -9 * s); c.lineTo(-18 * s, -9 * s); c.lineTo(-13 * s, -2 * s); c.fill(); // tail
+      for (const px of [-10 * s, 10 * s]) {                                                                // tilting nacelles + rotors
+        c.save(); c.translate(px, -3 * s); c.rotate(-nac);
+        c.fillStyle = "#475569"; c.fillRect(-1.5 * s, -8 * s, 3 * s, 8 * s);
+        const half = 11 * s * Math.abs(Math.cos(spin + px));
+        c.strokeStyle = ACCENT; c.lineWidth = 2; c.beginPath(); c.moveTo(-half, -8.5 * s); c.lineTo(half, -8.5 * s); c.stroke();
+        c.strokeStyle = "rgba(11,61,145,.18)"; c.lineWidth = 1; c.beginPath(); c.ellipse(0, -8.5 * s, 11 * s, 2 * s, 0, 0, 7); c.stroke();
+        c.restore();
+      }
+      c.restore();
+    }
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
-      const k = Math.min(n - 1, Math.floor((t * 22) % (n + 40)));
-      const px = 40, py = 16, pw = w * 0.6 - 50, ph = h - 52;
+      const f = (t * SPEED) % (n - 1 + 25), fi = Math.min(f, n - 1), k = Math.floor(fi);
+      const x = sampleAt(S.x, fi), z = sampleAt(S.z, fi), v = sampleAt(S.v, fi), reg = S.regime[k];
+      const px = 34, py = 16, pw = w - 48, ph = h - 70;
       axes(c, px, py, pw, ph, "downrange x [m]", "altitude [m]");
-      const X = (x) => px + x / xmax * pw, Z = (z) => py + ph - (z - zmin) / (zmax - zmin) * ph;
-      c.strokeStyle = MUTED; c.setLineDash([5, 4]); c.beginPath(); S.xp.forEach((x, i) => (i ? c.lineTo : c.moveTo).call(c, X(x), Z(S.zp[i]))); c.stroke(); c.setLineDash([]);
+      const X = (xx) => px + xx / xmax * pw, Z = (zz) => py + ph - (zz - zmin) / (zmax - zmin) * ph;
+      // terrain hint and plan
+      c.fillStyle = "#eef2f7"; c.beginPath(); c.moveTo(px, py + ph);
+      for (let i = 0; i <= 40; i++) c.lineTo(px + i / 40 * pw, py + ph - 6 - 5 * Math.sin(i * 0.7) - 3 * Math.sin(i * 1.9)); c.lineTo(px + pw, py + ph); c.fill();
+      c.strokeStyle = MUTED; c.setLineDash([5, 4]); c.beginPath(); S.xp.forEach((xx, i) => (i ? c.lineTo : c.moveTo).call(c, X(xx), Z(S.zp[i]))); c.stroke(); c.setLineDash([]);
       c.lineWidth = 2;
       for (let i = 1; i <= k; i++) { c.strokeStyle = S.regime[i] === 2 ? HOT : ACCENT; c.beginPath(); c.moveTo(X(S.x[i - 1]), Z(S.z[i - 1])); c.lineTo(X(S.x[i]), Z(S.z[i])); c.stroke(); }
-      c.lineWidth = 1; c.fillStyle = INK; c.beginPath(); c.arc(X(S.x[k]), Z(S.z[k]), 4.5, 0, 7); c.fill();
-      c.font = mono(10); c.fillStyle = MUTED; c.fillText("- - A* plan", px + 8, py + 12); c.fillStyle = ACCENT; c.fillText("— flown", px + 90, py + 12); c.fillStyle = HOT; c.fillText("— transition", px + 150, py + 12);
-      const qx = w * 0.6 + 20, qw = w - qx - 14;
-      axes(c, qx, py, qw, ph, "time [s]", "speed [m/s]");
-      const T = S.t[n - 1], V = (v) => py + ph - v / vmax * ph, TX = (tt) => qx + tt / T * qw;
-      c.setLineDash([2, 3]); c.strokeStyle = HOT; c.beginPath(); c.moveTo(qx, V(12)); c.lineTo(qx + qw, V(12)); c.stroke(); c.setLineDash([]);
-      c.fillStyle = HOT; c.fillText("hover < 12 m/s", qx + 6, V(12) - 5);
-      c.strokeStyle = ACCENT; c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i <= k; i++) (i ? c.lineTo : c.moveTo).call(c, TX(S.t[i]), V(S.v[i])); c.stroke(); c.lineWidth = 1;
-      readout(c, 14, h - 12, [["regime", `${names[S.regime[k]]} · v ${S.v[k].toFixed(1)} m/s · tracking error ${S.err[k].toFixed(2)} m`]]);
+      c.beginPath(); c.moveTo(X(S.x[k]), Z(S.z[k])); c.lineTo(X(x), Z(z)); c.stroke(); c.lineWidth = 1;
+      // attitude from path slope, nacelle tilt smoothed toward regime target
+      const j = Math.min(n - 1, k + 1), pitch = Math.atan2((Z(S.z[Math.max(0, k - 1)]) - Z(S.z[j])), Math.max(1, X(S.x[j]) - X(S.x[Math.max(0, k - 1)]))) * 0.6;
+      const target = reg === 1 ? 0 : reg === 2 ? Math.min(1, (v - 12) / 8) * Math.PI / 2 : Math.PI / 2;
+      tilt += (target - tilt) * 0.08;
+      drawDrone(c, X(x), Z(z) - 12, 1.35, pitch, tilt, t * 40);
+      c.font = mono(10); c.fillStyle = MUTED; c.fillText("- - A* plan", px + pw - 250, py + 12); c.fillStyle = ACCENT; c.fillText("— flown", px + pw - 168, py + 12); c.fillStyle = HOT; c.fillText("— transition", px + pw - 104, py + 12);
+      // HUD
+      const bx = px + 10, by = py + ph - 84; c.fillStyle = "rgba(255,255,255,.94)"; c.fillRect(bx, by, 182, 66); c.strokeStyle = LINE; c.strokeRect(bx, by, 182, 66);
+      readout(c, bx + 8, by + 16, [["regime", names[reg]], ["speed", v.toFixed(1) + " m/s"], ["nacelle tilt", (tilt * 180 / Math.PI).toFixed(0) + "°"], ["track error", sampleAt(S.err, fi).toFixed(2) + " m"]]);
+      // speed strip
+      const sy = h - 22, sw = pw; c.fillStyle = LINE; c.fillRect(px, sy, sw, 4);
+      c.fillStyle = ACCENT; c.fillRect(px, sy, sw * fi / (n - 1), 4);
+      c.fillStyle = MUTED; c.font = mono(9.5); c.fillText(`t = ${sampleAt(S.t, fi).toFixed(1)} s of ${S.t[n - 1].toFixed(0)} s`, px, sy - 4);
     };
   }
 
   const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight };
-  const running = new Map();
+  const running = new Map(), T0 = +new URLSearchParams(location.search).get("t0") || 0;
   document.querySelectorAll("canvas[data-diagram]").forEach((cv) => {
     const make = FACTORY[cv.dataset.diagram]; if (!make) return;
     let frame = make(cv), visible = false, t0 = performance.now();
-    const loop = (now) => { if (!visible) return; frame((now - t0) / 1000); requestAnimationFrame(loop); };
+    const loop = (now) => { if (!visible) return; frame((now - t0) / 1000 + T0); requestAnimationFrame(loop); };
     if (reduce) { frame(2.2); return; }
     new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) requestAnimationFrame(loop); }, { threshold: 0.05 }).observe(cv);
     running.set(cv, () => { frame = make(cv); });

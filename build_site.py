@@ -21,8 +21,8 @@ EN = dict(
     creds="AUDI · Krones · Wölfel · MathWorks  |  B.Sc. thesis 1.5  |  B.Sc. Mechatronics (Simulation)",
     cv=("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf", "Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx"),
     hero_panel=("FIG.01 · Q4 cantilever, bending stress", "live", "hand-written canvas, no library", "session"),
-    console=("My work, running", "FIG.01 · rotating beam: particle filter vs. truth", "TUM × Wölfel Group · one MEMS accelerometer",
-             "FIG.02 · VTOL drone: A* plan vs. flown multibody model", "Figure 1, left: my bootstrap particle filter recovers rotor azimuth and beam bending from one accelerometer, starting from an unknown phase. Right: a 1.34 km corridor planned with 3D A* and flown by the Simscape Multibody drone through hover, transition and cruise. Both panels replay my own simulation output."),
+    console=("My work, running", "FIG.01 · wind turbine blade with one MEMS sensor: particle filter vs. truth", "TUM × Wölfel Group · one MEMS accelerometer",
+             "FIG.02 · VTOL drone: A* plan vs. flown multibody model", "Figure 1, left: a rotor blade carries one MEMS accelerometer; my bootstrap particle filter recovers rotor azimuth and blade bending from it, starting from an unknown phase. Right: a 1.34 km corridor planned with 3D A* and flown by the Simscape Multibody drone through hover, transition and cruise. Both panels replay my own simulation output."),
     metrics=[("~80 %", "of factory layout generation automated at Krones"), ("1.5", "B.Sc. thesis grade: crash box UQ at AUDI"),
              ("1.0", "Modelling and Simulation (B.Sc.)"), ("4", "industry partners: AUDI, Krones, Wölfel, MathWorks")],
     ch_work=("CH.01", "Selected work", "systems built end to end"),
@@ -82,9 +82,9 @@ EN = dict(
         ("Tools & code", ["PAM-CRASH, ANSA, Animator4, Ansys, OpenRadioss", "MATLAB / Simulink / Simscape", "Python, C/C++, Java, Bash", "CATIA, SolidWorks"]),
         ("Estimation & AI", ["Unscented Kalman Filter, particle filter", "Sensor fusion", "Computer vision: OpenCV, YOLO, Detectron2", "Languages: English C1, German A2, Urdu native"]),
     ],
-    ch_contact=("CH.05", "Contact", "open to offers"),
-    contact_h="Looking for a working student position, internship or master thesis",
-    contact_p="In computational mechanics, CAE, crash or structural simulation, or scientific machine learning. Based in Munich. I reply within one day.",
+    ch_contact=("CH.05", "Contact", "let's talk"),
+    contact_h="Interested in simulation, CAE or a joint thesis topic?",
+    contact_p="I am always glad to exchange ideas on computational mechanics, crash and structural simulation or scientific machine learning. Based in Munich.",
     term=[("email", f'<a href="mailto:{MAIL}">{MAIL}</a>'), ("linkedin", f'<a href="{LI}" target="_blank" rel="noopener">ali-ayan-lakhani</a>'),
           ("github", f'<a href="{GH}" target="_blank" rel="noopener">aliayanlakhani</a>'), ("location", "Munich, Germany")],
     mail_btn="Send an email",
@@ -102,8 +102,8 @@ DE = dict(
     creds="AUDI · Krones · Wölfel · MathWorks  |  Bachelorarbeit 1,5  |  B.Sc. Mechatronik (Simulation)",
     cv=("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx", "CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf"),
     hero_panel=("ABB.01 · Q4-Kragbalken, Biegespannung", "live", "handgeschriebenes Canvas, ohne Bibliothek", "Sitzung"),
-    console=("Meine Arbeit, live", "ABB.01 · rotierender Balken: Partikelfilter vs. Wahrheit", "TUM × Wölfel Group · ein MEMS-Sensor",
-             "ABB.02 · VTOL-Drohne: A*-Plan vs. geflogenes Mehrkörpermodell", "Abbildung 1, links: Mein Bootstrap-Partikelfilter rekonstruiert Rotorwinkel und Biegung aus einem einzigen Beschleunigungssensor, ausgehend von unbekannter Phase. Rechts: ein 1,34 km langer Korridor, mit 3D-A* geplant und vom Simscape-Multibody-Modell in Schwebeflug, Transition und Reiseflug geflogen. Beide Diagramme spielen meine eigenen Simulationsergebnisse ab."),
+    console=("Meine Arbeit, live", "ABB.01 · Windturbinenblatt mit einem MEMS-Sensor: Partikelfilter vs. Wahrheit", "TUM × Wölfel Group · ein MEMS-Sensor",
+             "ABB.02 · VTOL-Drohne: A*-Plan vs. geflogenes Mehrkörpermodell", "Abbildung 1, links: Ein Rotorblatt trägt einen einzigen MEMS-Sensor; mein Bootstrap-Partikelfilter rekonstruiert daraus Rotorwinkel und Blattbiegung, ausgehend von unbekannter Phase. Rechts: ein 1,34 km langer Korridor, mit 3D-A* geplant und vom Simscape-Multibody-Modell in Schwebeflug, Transition und Reiseflug geflogen. Beide Diagramme spielen meine eigenen Simulationsergebnisse ab."),
     metrics=[("~80 %", "der Fabriklayout-Erstellung bei Krones automatisiert"), ("1,5", "Bachelorarbeit: UQ von Crashboxen bei AUDI"),
              ("1,0", "Modelling and Simulation (B.Sc.)"), ("4", "Industriepartner: AUDI, Krones, Wölfel, MathWorks")],
     ch_work=("KAP.01", "Ausgewählte Projekte", "von Anfang bis Ende umgesetzt"),
@@ -163,9 +163,9 @@ DE = dict(
         ("Werkzeuge & Code", ["PAM-CRASH, ANSA, Animator4, Ansys, OpenRadioss", "MATLAB / Simulink / Simscape", "Python, C/C++, Java, Bash", "CATIA, SolidWorks"]),
         ("Schätzung & KI", ["Unscented Kalman Filter, Partikelfilter", "Sensorfusion", "Computer Vision: OpenCV, YOLO, Detectron2", "Sprachen: Englisch C1, Deutsch A2, Urdu Muttersprache"]),
     ],
-    ch_contact=("KAP.05", "Kontakt", "offen für Angebote"),
-    contact_h="Ich suche eine Werkstudentenstelle, ein Praktikum oder eine Masterarbeit",
-    contact_p="In Computational Mechanics, CAE, Crash- oder Struktursimulation oder Scientific Machine Learning. Wohnhaft in München. Ich antworte innerhalb eines Tages.",
+    ch_contact=("KAP.05", "Kontakt", "gerne im Austausch"),
+    contact_h="Interesse an Simulation, CAE oder einem gemeinsamen Thema?",
+    contact_p="Ich tausche mich gerne zu Computational Mechanics, Crash- und Struktursimulation oder Scientific Machine Learning aus. Wohnhaft in München.",
     term=[("e-mail", f'<a href="mailto:{MAIL}">{MAIL}</a>'), ("linkedin", f'<a href="{LI}" target="_blank" rel="noopener">ali-ayan-lakhani</a>'),
           ("github", f'<a href="{GH}" target="_blank" rel="noopener">aliayanlakhani</a>'), ("ort", "München")],
     mail_btn="E-Mail schreiben",
@@ -250,7 +250,7 @@ def page(L):
     <p class="creds">{e(L['creds'])}</p>
   </div>
 </section>
-<section class="console reveal">
+<section class="console">
   <p class="console-title">▶ {e(L['console'][0])}</p>
   <div class="console-grid">
     {panel("beamreal", L['console'][1], "● real data", L['console'][2], '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>')}
