@@ -35,6 +35,17 @@ h1,h2,h3{color:var(--ink);line-height:1.2;font-weight:650;letter-spacing:-.01em}
 .btn:hover{text-decoration:none;background:var(--ink);color:#fff}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn.primary:hover{background:#082d6b}
 
+.hero{grid-template-columns:1fr;padding-bottom:28px}.hero .lead{max-width:760px}
+
+/* Console: real-data figures on the opening page */
+.console{margin:4px 0 26px}
+.console-title{font-family:var(--mono);font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);font-weight:600;margin-bottom:12px}
+.console-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.console .panel canvas{height:300px}
+.console-cap{font-size:.88rem;color:var(--muted);margin-top:10px;max-width:900px;font-style:italic}
+.panel img{display:block;width:100%;height:auto;background:#fff}
+@media (max-width:900px){.console-grid{grid-template-columns:1fr}}
+
 /* Instrument panel */
 .panel{background:var(--panel);border:1px solid var(--ink);box-shadow:6px 6px 0 rgba(15,23,42,.06)}
 .panel-head,.panel-foot{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 12px}

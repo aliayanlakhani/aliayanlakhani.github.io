@@ -21,6 +21,8 @@ EN = dict(
     creds="AUDI · Krones · Wölfel · MathWorks  |  B.Sc. thesis 1.5  |  B.Sc. Mechatronics (Simulation)",
     cv=("CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf", "Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx"),
     hero_panel=("FIG.01 · Q4 cantilever, bending stress", "live", "hand-written canvas, no library", "session"),
+    console=("My work, running", "FIG.01 · rotating beam: particle filter vs. truth", "TUM × Wölfel Group · one MEMS accelerometer",
+             "FIG.02 · VTOL drone: A* plan vs. flown multibody model", "Figure 1, left: my bootstrap particle filter recovers rotor azimuth and beam bending from one accelerometer, starting from an unknown phase. Right: a 1.34 km corridor planned with 3D A* and flown by the Simscape Multibody drone through hover, transition and cruise. Both panels replay my own simulation output."),
     metrics=[("~80 %", "of factory layout generation automated at Krones"), ("1.5", "B.Sc. thesis grade: crash box UQ at AUDI"),
              ("1.0", "Modelling and Simulation (B.Sc.)"), ("4", "industry partners: AUDI, Krones, Wölfel, MathWorks")],
     ch_work=("CH.01", "Selected work", "systems built end to end"),
@@ -39,26 +41,28 @@ EN = dict(
                       "YOLO and Detectron2 detectors, combined with the classical matcher for robustness.",
                       "About 80 % of layout generation automated; engineers confirm the result in a human-in-the-loop step."],
              stack="python · opencv · yolo · detectron2 · ncc · canny"),
-        dict(diagram="estimator", fig="FIG.04 · angle estimate with ±2σ band (schematic)", meta=["Wölfel Group", "project"], status="since 11/2026",
+        dict(diagram="assets/img/beam_filter_comparison.png", src="8 scenarios × 10 runs", fig="FIG.04 · EKF / UKF / EnKF / PF across 8 scenarios", meta=["Wölfel Group", "TUM project"], status="since 11/2026",
              title="Orientation and deformation of a rotating beam from one accelerometer",
              text="A rotating cantilever beam carries a single tri-axial MEMS accelerometer. The goal is to reconstruct rotor angle and out-of-plane deformation from it.",
              bullets=["Physics-based simulation that separates gravitational, centripetal, tangential and elastic contributions.",
-                      "Unscented Kalman Filter and Bootstrap Particle Filter, benchmarked for accuracy, robustness and cost.",
-                      "Analysis of observability and sensor geometry to show where single-sensor estimation stops working."],
+                      "Bootstrap particle filter, EKF, UKF and EnKF on the same model: azimuth error 0.20–0.27°, bending error 0.8–1.0 mm.",
+                      "Showed that the particle filter collapses at 25 Hz sampling (ESS < 1 %) while EKF and UKF stay accurate, and that a vertical rotor axis is unobservable for every filter.",
+                      "Sensor placement study: best position 0.7–0.8 L along the beam."],
              stack="ukf · particle filter · sensor fusion · structural dynamics · python"),
-        dict(diagram="montecarlo", fig="FIG.05 · Monte Carlo crush distance, live sampling", meta=["TUM × MathWorks", "Software Lab"], status="since 03/2026",
+        dict(diagram="assets/img/vtol_minefield.png", src="MATLAB output", fig="FIG.05 · 3D A* through 36 obstacles, flown with LQI control", meta=["TUM × MathWorks", "Software Lab"], status="since 03/2026",
              title="Simulation and path planning for an alpine rescue drone",
              text="Simulation framework for a VTOL search-and-rescue drone in MATLAB, Simulink and Simscape Multibody, developed with MathWorks.",
              bullets=["Degraded RTK-GNSS modelled with Gaussian noise and 100 ms transport delay.",
-                      "A* global path planning with a state machine for local 3D target tracking.",
-                      "YOLOv8 RGB/thermal detections mapped from image pixels to 3D position errors."],
+                      "3D A* planner with obstacle clearance, arc fillets and lookahead braking, integrated with gain-scheduled LQI control on the multibody drone.",
+                      "Four benchmark scenarios for the controls team: RMS tracking error 0.30–0.42 m in hover, 1.0 m over a 1.34 km multi-regime flight.",
+                      "Dual-stream RGB + thermal YOLOv8 perception prototype."],
              stack="matlab · simulink · simscape multibody · a* · yolov8"),
     ],
     ch_code=("CH.02", "Open-source code", "verified against theory"),
     code=[
+        ("rotating-beam-state-estimation", "Rotating beam state estimation", "Modal beam and sensor model, particle filter, EKF, UKF and EnKF, 8 scenarios × 10 Monte Carlo runs and a sensor placement study.", "python · particle filter · ukf · structural dynamics"),
         ("fem2d-plane-stress", "2D FEM solver", "Q4 plane-stress solver written from scratch. Passes the patch test and converges to Timoshenko beam theory (0.4 % error).", "python · numpy · scipy · fem"),
         ("crashbox-uq-monte-carlo", "Crash box UQ", "Monte Carlo and Latin Hypercube sampling, FOSM, failure probability and Sobol indices on an analytical crash box model.", "python · uq · sobol"),
-        ("pendulum-ukf-vs-particle-filter", "UKF vs. particle filter", "Two nonlinear estimators reconstruct a pendulum angle from accelerometer and gyroscope data; accuracy and runtime benchmark.", "python · ukf · particle filter"),
         ("openradioss-crash-postprocessing", "Crash result checks", "Energy balance, hourglass energy, added mass and crush force metrics for OpenRadioss and PAM-CRASH time histories.", "python · openradioss · explicit fem"),
     ],
     code_link="view on github →",
@@ -98,6 +102,8 @@ DE = dict(
     creds="AUDI · Krones · Wölfel · MathWorks  |  Bachelorarbeit 1,5  |  B.Sc. Mechatronik (Simulation)",
     cv=("Lebenslauf (Deutsch)", "Lebenslauf_Ali_Ayan_Lakhani_DE.docx", "CV (English, PDF)", "CV_Ali_Ayan_Lakhani_EN.pdf"),
     hero_panel=("ABB.01 · Q4-Kragbalken, Biegespannung", "live", "handgeschriebenes Canvas, ohne Bibliothek", "Sitzung"),
+    console=("Meine Arbeit, live", "ABB.01 · rotierender Balken: Partikelfilter vs. Wahrheit", "TUM × Wölfel Group · ein MEMS-Sensor",
+             "ABB.02 · VTOL-Drohne: A*-Plan vs. geflogenes Mehrkörpermodell", "Abbildung 1, links: Mein Bootstrap-Partikelfilter rekonstruiert Rotorwinkel und Biegung aus einem einzigen Beschleunigungssensor, ausgehend von unbekannter Phase. Rechts: ein 1,34 km langer Korridor, mit 3D-A* geplant und vom Simscape-Multibody-Modell in Schwebeflug, Transition und Reiseflug geflogen. Beide Diagramme spielen meine eigenen Simulationsergebnisse ab."),
     metrics=[("~80 %", "der Fabriklayout-Erstellung bei Krones automatisiert"), ("1,5", "Bachelorarbeit: UQ von Crashboxen bei AUDI"),
              ("1,0", "Modelling and Simulation (B.Sc.)"), ("4", "Industriepartner: AUDI, Krones, Wölfel, MathWorks")],
     ch_work=("KAP.01", "Ausgewählte Projekte", "von Anfang bis Ende umgesetzt"),
@@ -116,26 +122,28 @@ DE = dict(
                       "YOLO- und Detectron2-Detektoren in Kombination mit klassischem Matching für höhere Robustheit.",
                       "Rund 80 % der Layout-Erstellung automatisiert; Ingenieure bestätigen das Ergebnis im Human-in-the-Loop-Schritt."],
              stack="python · opencv · yolo · detectron2 · ncc · canny"),
-        dict(diagram="estimator", fig="ABB.04 · Winkelschätzung mit ±2σ-Band (schematisch)", meta=["Wölfel Group", "Projekt"], status="seit 11/2026",
+        dict(diagram="assets/img/beam_filter_comparison.png", src="8 Szenarien × 10 Läufe", fig="ABB.04 · EKF / UKF / EnKF / PF in 8 Szenarien", meta=["Wölfel Group", "TUM-Projekt"], status="seit 11/2026",
              title="Orientierung und Verformung eines rotierenden Balkens aus einem Beschleunigungssensor",
              text="Ein rotierender Kragbalken trägt einen einzigen triaxialen MEMS-Beschleunigungssensor. Ziel ist, daraus Rotorwinkel und Biegeverformung zu rekonstruieren.",
              bullets=["Physikbasierte Simulation, die Gravitations-, Zentripetal-, Tangential- und elastische Anteile trennt.",
-                      "Unscented Kalman Filter und Bootstrap-Partikelfilter im Vergleich: Genauigkeit, Robustheit, Rechenaufwand.",
-                      "Analyse von Beobachtbarkeit und Sensorgeometrie: wo die Schätzung mit einem Sensor an Grenzen stößt."],
+                      "Bootstrap-Partikelfilter, EKF, UKF und EnKF am selben Modell: Winkelfehler 0,20–0,27°, Biegefehler 0,8–1,0 mm.",
+                      "Nachweis, dass der Partikelfilter bei 25 Hz Abtastung kollabiert (ESS < 1 %), EKF und UKF dagegen genau bleiben, und dass eine vertikale Rotorachse für jeden Filter unbeobachtbar ist.",
+                      "Studie zur Sensorposition: optimal bei 0,7–0,8 L."],
              stack="ukf · partikelfilter · sensorfusion · strukturdynamik · python"),
-        dict(diagram="montecarlo", fig="ABB.05 · Monte-Carlo-Crashweg, laufende Stichprobe", meta=["TUM × MathWorks", "Software Lab"], status="seit 03/2026",
+        dict(diagram="assets/img/vtol_minefield.png", src="MATLAB-Ausgabe", fig="ABB.05 · 3D-A* durch 36 Hindernisse, mit LQI-Regelung geflogen", meta=["TUM × MathWorks", "Software Lab"], status="seit 03/2026",
              title="Simulation und Pfadplanung für eine alpine Rettungsdrohne",
              text="Simulationsframework für eine VTOL-Such- und Rettungsdrohne in MATLAB, Simulink und Simscape Multibody, entwickelt mit MathWorks.",
              bullets=["Gestörtes RTK-GNSS mit Gaußschem Rauschen und 100 ms Totzeit modelliert.",
-                      "A*-Pfadplanung mit Zustandsautomat für die lokale 3D-Zielverfolgung.",
-                      "YOLOv8-Detektionen (RGB/Thermal) von Bildpixeln auf 3D-Positionsfehler abgebildet."],
+                      "3D-A*-Planer mit Hindernisabstand, Bogenverrundung und vorausschauendem Bremsen, integriert mit gain-scheduled LQI-Regelung am Mehrkörpermodell.",
+                      "Vier Benchmark-Szenarien für das Regelungsteam: RMS-Folgefehler 0,30–0,42 m im Schwebeflug, 1,0 m über 1,34 km Mehrphasenflug.",
+                      "Prototyp einer RGB- und Thermal-YOLOv8-Wahrnehmung."],
              stack="matlab · simulink · simscape multibody · a* · yolov8"),
     ],
     ch_code=("KAP.02", "Open-Source-Code", "gegen Theorie verifiziert"),
     code=[
+        ("rotating-beam-state-estimation", "Zustandsschätzung am rotierenden Balken", "Modales Balken- und Sensormodell, Partikelfilter, EKF, UKF und EnKF, 8 Szenarien × 10 Monte-Carlo-Läufe und eine Studie zur Sensorposition.", "python · partikelfilter · ukf · strukturdynamik"),
         ("fem2d-plane-stress", "2D-FEM-Solver", "Selbst entwickelter Q4-Solver für den ebenen Spannungszustand. Besteht den Patch-Test und konvergiert gegen die Timoshenko-Balkentheorie (0,4 % Abweichung).", "python · numpy · scipy · fem"),
         ("crashbox-uq-monte-carlo", "UQ einer Crashbox", "Monte-Carlo- und Latin-Hypercube-Sampling, FOSM, Versagenswahrscheinlichkeit und Sobol-Indizes an einem analytischen Crashbox-Modell.", "python · uq · sobol"),
-        ("pendulum-ukf-vs-particle-filter", "UKF vs. Partikelfilter", "Zwei nichtlineare Schätzer rekonstruieren den Pendelwinkel aus Beschleunigungs- und Gyroskopdaten; Vergleich von Genauigkeit und Laufzeit.", "python · ukf · partikelfilter"),
         ("openradioss-crash-postprocessing", "Prüfung von Crashergebnissen", "Energiebilanz, Hourglass-Energie, Massenzuwachs und Crashkraft-Kennwerte für OpenRadioss- und PAM-CRASH-Ergebnisse.", "python · openradioss · explizite fem"),
     ],
     code_link="auf github ansehen →",
@@ -166,8 +174,10 @@ DE = dict(
 
 
 def panel(diagram, fig, right, foot_l, foot_r, small=False):
+    body = (f'<img src="{diagram}" alt="{e(fig)}" loading="lazy">' if diagram.endswith(".png")
+            else f'<canvas data-diagram="{diagram}" aria-label="{e(fig)}" role="img"></canvas>')
     return (f'<figure class="panel{" small" if small else ""}"><div class="panel-head"><b>{e(fig)}</b><span>{right}</span></div>'
-            f'<canvas data-diagram="{diagram}" aria-label="{e(fig)}" role="img"></canvas>'
+            f'{body}'
             f'<div class="panel-foot"><span>{e(foot_l)}</span><span>{foot_r}</span></div></figure>')
 
 
@@ -188,7 +198,7 @@ def page(L):
         bullets = "".join(f"<li>{e(b)}</li>" for b in w["bullets"])
         work += (f'<article class="work reveal"><div><div class="meta">{meta}<span class="status">● {e(w["status"])}</span></div>'
                  f'<h3>{e(w["title"])}</h3><p>{e(w["text"])}</p><ul>{bullets}</ul><p class="stack">{e(w["stack"])}</p></div>'
-                 f'{panel(w["diagram"], w["fig"], "live", w["meta"][0], "canvas", small=True)}</article>')
+                 f'{panel(w["diagram"], w["fig"], "result" if w["diagram"].endswith(".png") else "live", w["meta"][0], w.get("src", "canvas"), small=True)}</article>')
     code_cards = "".join(
         f'<article class="card reveal"><p class="tag">github · {e(r)}</p><h3>{e(t)}</h3><p>{e(d)}</p>'
         f'<a class="more" href="{GH}{r}" target="_blank" rel="noopener">{e(L["code_link"])}</a><p class="stack">{e(s)}</p></article>'
@@ -239,7 +249,14 @@ def page(L):
     </div>
     <p class="creds">{e(L['creds'])}</p>
   </div>
-  {panel("fem", hp[0], e(hp[3]).upper() + ' <b id="session">00:00</b>', hp[2], "● " + hp[1])}
+</section>
+<section class="console reveal">
+  <p class="console-title">▶ {e(L['console'][0])}</p>
+  <div class="console-grid">
+    {panel("beamreal", L['console'][1], "● real data", L['console'][2], '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>')}
+    {panel("flight", L['console'][3], "● real data", "Simscape Multibody · LQI control", "TUM × MathWorks")}
+  </div>
+  <p class="console-cap">{e(L['console'][4])}</p>
 </section>
 <div class="metrics reveal">{metrics}</div>
 
@@ -254,6 +271,7 @@ def page(L):
 </section>
 </main>
 <footer class="wrap foot"><span>© 2026 Ali Ayan Lakhani · München</span><span>{e(L['foot'])}</span></footer>
+<script src="assets/data/showcase.js"></script>
 <script src="assets/diagrams.js"></script>
 <script>
 document.querySelectorAll('.nav nav a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
