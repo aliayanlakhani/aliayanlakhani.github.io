@@ -387,11 +387,106 @@
     };
   }
 
-  const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight, wire };
+  /* Hero: a 3-joint robot arm with a wrist camera. It scans a tray of word tiles, detects one
+     (bounding box + confidence), picks it, and swaps it into the headline slot "its ___".
+     Fully determined by t, so it loops cleanly. */
+  function robot(cv) {
+    let g = setup(cv);
+    const words = JSON.parse(cv.dataset.words || '["error bar"]');
+    const T = 6.5, NT = words.length - 1;
+    const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+    const em = document.querySelector(".hero h1 em"); let shown = words[0];
+    function stateAt(c) { // slot word and tray after c completed swaps
+      let slot = words[0], tray = words.slice(1);
+      for (let i = 0; i < c; i++) { const j = i % NT, w = tray[j]; tray[j] = slot; slot = w; }
+      return { slot, tray };
+    }
+    return (t) => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      const cyc = Math.floor(t / T), u = t - cyc * T, st = stateAt(cyc), j = cyc % NT;
+      // layout
+      const base = [w * 0.66, h * 0.93], L1 = h * 0.40, L2 = h * 0.38, L3 = h * 0.07;
+      const tw = Math.min(150, w * 0.3), th = 30;
+      const tray = st.tray.map((_, i) => [w * 0.03 + (i % 2) * (tw + 10) + tw / 2, h * 0.58 + Math.floor(i / 2) * (th + 14) + th / 2]);
+      const slot = [w * 0.8, h * 0.3], home = [w * 0.62, h * 0.45];
+      const above = (p, d) => [p[0], p[1] - d];
+      // trajectory of the gripper tip
+      const tgt = tray[j], hi = above(tgt, h * 0.16), sHi = above(slot, h * 0.13);
+      const seg = [[0, home, home], [1.0, home, hi], [1.9, hi, above(tgt, th / 2 + 4)], [2.3, above(tgt, th / 2 + 4), hi],
+                   [2.8, hi, sHi], [4.0, sHi, above(slot, th / 2 + 4)], [4.4, above(slot, th / 2 + 4), sHi], [4.8, sHi, home], [5.8, home, home]];
+      let tip = home;
+      for (let i = 0; i < seg.length; i++) { const t0 = seg[i][0], t1 = i + 1 < seg.length ? seg[i + 1][0] : T;
+        if (u >= t0 && u < t1) { const s = ease((u - t0) / (t1 - t0)); tip = [lerp(seg[i][1][0], seg[i][2][0], s), lerp(seg[i][1][1], seg[i][2][1], s)]; break; } }
+      // 2-link IK for the wrist (gripper hangs vertically)
+      const wr = [tip[0], tip[1] - L3], dx = wr[0] - base[0], dy = wr[1] - base[1];
+      const d = Math.min(Math.hypot(dx, dy), L1 + L2 - 1), cq2 = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+      const q2 = -Math.acos(Math.max(-1, Math.min(1, cq2))), q1 = Math.atan2(dy, dx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+      const el = [base[0] + L1 * Math.cos(q1), base[1] + L1 * Math.sin(q1)];
+      const holding = u > 2.1 && u < 4.2, grip = holding ? 6 : 13;
+      const glow = (on) => { c.shadowColor = A(0.8); c.shadowBlur = on ? 12 : 0; };
+
+      // floor grid in perspective
+      c.strokeStyle = A(0.08); c.lineWidth = 1;
+      for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(w / 2 + i * 60, h * 0.99); c.lineTo(w / 2 + i * 22, h * 0.5); c.stroke(); }
+      for (let k = 0; k < 6; k++) { const y = h * (0.99 - k * 0.09); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+
+      // slot (headline word)
+      c.font = mono(9); c.fillStyle = MUTED; c.fillText("HEADLINE SLOT · its ___", slot[0] - tw / 2 - 6, slot[1] - th / 2 - 12);
+      c.setLineDash([4, 4]); c.strokeStyle = A(0.6); c.strokeRect(slot[0] - tw / 2 - 6, slot[1] - th / 2 - 6, tw + 12, th + 12); c.setLineDash([]);
+      const tile = (x, y, txt, hot) => {
+        c.fillStyle = TH.box; c.strokeStyle = hot ? ACCENT : A(0.45); c.lineWidth = hot ? 1.6 : 1;
+        glow(hot); c.beginPath(); c.roundRect(x - tw / 2, y - th / 2, tw, th, 4); c.fill(); c.stroke(); glow(false);
+        c.fillStyle = hot ? ACCENT : INK; c.font = mono(9.5); c.textAlign = "center"; c.fillText(txt, x, y + 4); c.textAlign = "left"; c.lineWidth = 1;
+      };
+      // tray tiles (target leaves after pick; old slot word arrives in its place after the swap)
+      const outgoing = st.slot, incoming = st.tray[j];
+      st.tray.forEach((wd, i) => { if (i === j) return; tile(tray[i][0], tray[i][1], wd, false); });
+      if (u < 2.1) tile(tgt[0], tgt[1], incoming, u > 0.6);
+      // slot content: old word until placed, then ejected and slides back to the tray
+      if (u < 4.0) tile(slot[0], slot[1], outgoing, false);
+      else { const s = ease((u - 4.0) / 1.2), p = [lerp(slot[0], tgt[0], s), lerp(slot[1], tgt[1], s) - Math.sin(s * Math.PI) * h * 0.12];
+        tile(p[0], p[1], outgoing, false); }
+      if (u >= 4.2) tile(slot[0], slot[1], incoming, true);
+      // headline sync
+      const now = u >= 4.1 ? incoming : outgoing;
+      if (em && now !== shown) { shown = now; em.classList.add("swap"); setTimeout(() => { em.textContent = shown; em.classList.remove("swap"); }, 300); }
+
+      // perception: wrist camera cone + bounding box with confidence
+      if (u > 0.2 && u < 1.9) {
+        const sweep = u < 0.8 ? lerp(-0.5, 0.5, (u - 0.2) / 0.6) : 0, cam = el, dir = Math.atan2(tgt[1] - cam[1], tgt[0] - cam[0]) + sweep * 0.6;
+        c.fillStyle = A(0.07); c.beginPath(); c.moveTo(wr[0], wr[1]);
+        c.lineTo(wr[0] + Math.cos(dir - 0.28) * h * 0.6, wr[1] + Math.sin(dir - 0.28) * h * 0.6); c.lineTo(wr[0] + Math.cos(dir + 0.28) * h * 0.6, wr[1] + Math.sin(dir + 0.28) * h * 0.6); c.fill();
+        if (u > 0.6) { const x0 = tgt[0] - tw / 2 - 5, y0 = tgt[1] - th / 2 - 5, bw = tw + 10, bh = th + 10, k = 8;
+          c.strokeStyle = ACCENT; c.lineWidth = 1.6; glow(true); c.beginPath();
+          for (const [x, y, sx, sy] of [[x0, y0, 1, 1], [x0 + bw, y0, -1, 1], [x0, y0 + bh, 1, -1], [x0 + bw, y0 + bh, -1, -1]]) { c.moveTo(x + sx * k, y); c.lineTo(x, y); c.lineTo(x, y + sy * k); }
+          c.stroke(); glow(false); c.lineWidth = 1;
+          const conf = (0.91 + 0.08 * ((cyc * 37) % 10) / 10).toFixed(2), lab = `detect · "${incoming}" ${conf}`;
+          c.font = mono(9); const lw = c.measureText(lab).width + 10; c.fillStyle = ACCENT; c.fillRect(x0, y0 - 17, lw, 15); c.fillStyle = TH.onAccent; c.fillText(lab, x0 + 5, y0 - 6); }
+      }
+
+      // arm
+      c.lineCap = "round"; glow(true);
+      c.strokeStyle = A(0.9); c.lineWidth = 10; c.beginPath(); c.moveTo(base[0], base[1]); c.lineTo(el[0], el[1]); c.lineTo(wr[0], wr[1]); c.stroke();
+      c.strokeStyle = TH.box; c.lineWidth = 6; c.beginPath(); c.moveTo(base[0], base[1]); c.lineTo(el[0], el[1]); c.lineTo(wr[0], wr[1]); c.stroke(); glow(false);
+      c.strokeStyle = ACCENT; c.lineWidth = 1.5; c.beginPath(); c.moveTo(wr[0], wr[1]); c.lineTo(tip[0], tip[1] - 6); c.stroke();
+      c.beginPath(); c.moveTo(tip[0] - grip, tip[1] - 6); c.lineTo(tip[0] + grip, tip[1] - 6);
+      c.moveTo(tip[0] - grip, tip[1] - 6); c.lineTo(tip[0] - grip + 2, tip[1] + 6); c.moveTo(tip[0] + grip, tip[1] - 6); c.lineTo(tip[0] + grip - 2, tip[1] + 6); c.stroke();
+      for (const [p, r] of [[base, 9], [el, 7], [wr, 5]]) { c.fillStyle = TH.box; c.strokeStyle = ACCENT; c.lineWidth = 1.5; glow(true); c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill(); c.stroke(); glow(false); }
+      c.fillStyle = A(0.25); c.fillRect(base[0] - 34, base[1] + 6, 68, 5); c.lineWidth = 1; c.lineCap = "butt";
+      if (holding) tile(tip[0], tip[1] + th / 2 + 2, incoming, true);
+
+      // readouts
+      const task = u < 1.0 ? "scan tray" : u < 2.1 ? `pick "${incoming}"` : u < 4.2 ? "place → headline" : "return home";
+      readout(c, 10, 18, [["task", task], ["q1 / q2", `${(-q1 * 180 / Math.PI).toFixed(0)}° / ${(-q2 * 180 / Math.PI).toFixed(0)}°`]]);
+      c.font = mono(9); c.fillStyle = MUTED; c.textAlign = "right"; c.fillText(`CYCLE ${String(cyc + 1).padStart(2, "0")} · 2-LINK IK`, w - 8, h - 8); c.textAlign = "left";
+    };
+  }
+
+  const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight, wire, robot };
   const T0 = +new URLSearchParams(location.search).get("t0") || 0;
   const S = window.SHOWCASE || {};
   const PERIOD = {
-    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22,
+    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22, robot: 6.5 * 10,
     beamreal: S.beam ? (S.beam.t.length - 1 + 40) / (50 * 0.35) : 30,
     flight: S.drone ? (S.drone.multi_regime_corridor.t.length - 1 + 25) / 6 : 30,
   };

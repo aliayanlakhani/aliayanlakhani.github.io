@@ -4,6 +4,7 @@ Edit the content below and run:  python build_site.py
 Files are written as UTF-8, so umlauts (ä, ö, ü, ß) display correctly.
 Diagrams live in assets/diagrams.js and are referenced by name (fem, montecarlo, estimator, crash, vision).
 """
+import json
 from html import escape as e
 
 GH = "https://github.com/aliayanlakhani/"
@@ -19,7 +20,8 @@ EN = dict(
     h1='A simulation is only as good as its <em>error bar</em>.',
     sub=("Crash boxes at AUDI. A rotor blade with one sensor. A rescue drone in the Alps.", "One question every time: how far can we trust the answer?"),
     see="See the work", rail=["Start", "Running", "Work", "Code", "Journey", "Skills", "Contact"],
-    wire_label="FIG.00 · compound VTOL, team airframe, wireframe",
+    wire_label="FIG.00 · pick and place: a robot arm detects a word and swaps it into the headline",
+    words=["error bar", "mesh", "material model", "boundary conditions", "load case", "validation"],
     claim="I turn mechanics into reliable numbers: crash simulation, uncertainty quantification and state estimation.",
     lead="Simulation engineer in training with industry experience at AUDI AG (CAE crash simulation) and Krones AG (computer vision). I build the model, write the code that runs it, and check whether the answer can be trusted.",
     creds="AUDI · Krones · Wölfel · MathWorks  |  B.Sc. thesis 1.5  |  B.Sc. Mechatronics (Simulation)",
@@ -112,7 +114,8 @@ DE = dict(
     h1='Eine Simulation ist nur so gut wie ihr <em>Fehlerbalken</em>.',
     sub=("Crashboxen bei AUDI. Ein Rotorblatt mit einem Sensor. Eine Rettungsdrohne in den Alpen.", "Jedes Mal dieselbe Frage: Wie weit können wir dem Ergebnis trauen?"),
     see="Zu den Projekten", rail=["Start", "Live", "Projekte", "Code", "Werdegang", "Kenntnisse", "Kontakt"],
-    wire_label="ABB.00 · Compound-VTOL, Team-Zelle, Drahtgitter",
+    wire_label="ABB.00 · Pick and Place: ein Roboterarm erkennt ein Wort und setzt es in die Überschrift",
+    words=["Fehlerbalken", "Netz", "Materialmodell", "Lastfall", "Ersatzmodell", "Konfidenzintervall"],
     claim="Ich mache aus Mechanik belastbare Zahlen: Crashsimulation, Unsicherheitsquantifizierung und Zustandsschätzung.",
     lead="Angehender Simulationsingenieur mit Praxiserfahrung bei der AUDI AG (CAE-Crashsimulation) und der Krones AG (Computer Vision). Ich baue das Modell, schreibe den Code dazu und prüfe, ob man dem Ergebnis trauen kann.",
     creds="AUDI · Krones · Wölfel · MathWorks  |  Bachelorarbeit 1,5  |  B.Sc. Mechatronik (Simulation)",
@@ -250,14 +253,12 @@ def page(L):
 <link rel="alternate" hreflang="de" href="https://aliayanlakhani.github.io/de.html">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-<link rel="apple-touch-icon" href="assets/icon.svg">
 <meta name="theme-color" content="#0b0f14">
 <link rel="stylesheet" href="assets/main.css">
 </head>
 <body>
 <header class="nav"><div class="wrap nav-inner">
-  <a href="#top" class="brand"><img src="assets/icon.svg" alt="" width="22" height="22">ALI AYAN LAKHANI <i>/ COMPUTATIONAL MECHANICS</i></a>
+  <a href="#top" class="brand">ALI AYAN LAKHANI <i>/ COMPUTATIONAL MECHANICS</i></a>
   <nav>{nav}</nav>
   <div class="lang">{lang}</div>
   <button class="theme" id="themeBtn" aria-label="Switch between dark and light theme" title="Dark / light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
@@ -269,6 +270,7 @@ def page(L):
 <section class="hero" data-rail="0">
   <div class="hero-text">
     <p class="kicker">{e(L['kicker'])}</p>
+    <p class="name">Ali Ayan Lakhani</p>
     <h1>{L['h1']}</h1>
     <p class="sub"><i>{e(L['sub'][0])}</i> <b>{e(L['sub'][1])}</b></p>
     <p class="lead">{e(L['lead'])}</p>
@@ -280,7 +282,7 @@ def page(L):
     <p class="creds">{e(L['creds'])}</p>
     <p class="socials"><a href="{LI}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="{GH}" target="_blank" rel="noopener">GitHub ↗</a><a href="mailto:{MAIL}">{MAIL}</a></p>
   </div>
-  <div class="hero-wire"><canvas data-diagram="wire" data-noplayer aria-label="{e(L['wire_label'])}" role="img"></canvas></div>
+  <div class="hero-wire"><canvas data-diagram="robot" data-noplayer data-words='{e(json.dumps(L["words"], ensure_ascii=False))}' aria-label="{e(L['wire_label'])}" role="img"></canvas></div>
 </section>
 <section id="running" class="console" data-rail="1">
   <p class="console-title"><span class="live-dot"></span>{e(L['console'][0])}</p>
