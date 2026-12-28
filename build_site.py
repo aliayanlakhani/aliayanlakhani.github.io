@@ -94,7 +94,7 @@ EN = dict(
     caps=[
         ("Simulation", ["FEM, CFD, continuum mechanics", "Crash and structural simulation", "Material modelling, multibody dynamics", "Uncertainty quantification, Monte Carlo, Sobol"]),
         ("Tools & code", ["PAM-CRASH, ANSA, Animator4, Ansys, OpenRadioss", "MATLAB / Simulink / Simscape", "Python, C/C++, Java, Bash", "CATIA, SolidWorks"]),
-        ("Estimation & AI", ["Unscented Kalman Filter, particle filter", "Sensor fusion", "Computer vision: OpenCV, YOLO, Detectron2", "Languages: English C1, German A2, Urdu native"]),
+        ("Estimation & AI", ["Unscented Kalman Filter, particle filter", "Sensor fusion", "Computer vision: OpenCV, YOLO, Detectron2", "Languages: English C1, German B2, Urdu native"]),
     ],
     ch_contact=("CH.05", "Contact", "let's talk"),
     contact_h="Interested in simulation, CAE or a joint thesis topic?",
@@ -188,7 +188,7 @@ DE = dict(
     caps=[
         ("Simulation", ["FEM, CFD, Kontinuumsmechanik", "Crash- und Struktursimulation", "Materialmodellierung, Mehrkörperdynamik", "Unsicherheitsquantifizierung, Monte Carlo, Sobol"]),
         ("Werkzeuge & Code", ["PAM-CRASH, ANSA, Animator4, Ansys, OpenRadioss", "MATLAB / Simulink / Simscape", "Python, C/C++, Java, Bash", "CATIA, SolidWorks"]),
-        ("Schätzung & KI", ["Unscented Kalman Filter, Partikelfilter", "Sensorfusion", "Computer Vision: OpenCV, YOLO, Detectron2", "Sprachen: Englisch C1, Deutsch A2, Urdu Muttersprache"]),
+        ("Schätzung & KI", ["Unscented Kalman Filter, Partikelfilter", "Sensorfusion", "Computer Vision: OpenCV, YOLO, Detectron2", "Sprachen: Englisch C1, Deutsch B2, Urdu Muttersprache"]),
     ],
     ch_contact=("KAP.05", "Kontakt", "gerne im Austausch"),
     contact_h="Interesse an Simulation, CAE oder einem gemeinsamen Thema?",
