@@ -17,7 +17,7 @@ EN = dict(
     desc="Ali Ayan Lakhani, M.Sc. Computational Mechanics student at TUM. CAE crash simulation and uncertainty quantification (AUDI), computer vision (Krones), nonlinear state estimation.",
     nav=[("work", "Work"), ("code", "Code"), ("experience", "Experience"), ("skills", "Skills"), ("contact", "Contact")],
     kicker="M.Sc. Computational Mechanics · TUM · Munich",
-    h1='A simulation is only as good as its <em>error bar</em>.',
+    h1='A simulation is only as good as its <span class="nw"><em>error bar</em>.</span>',
     sub=("Crash boxes at AUDI. A rotor blade with one sensor. A rescue drone in the Alps.", "One question every time: how far can we trust the answer?"),
     see="See the work", rail=["Start", "Work", "Code", "Journey", "Skills", "Contact"],
     wire_label="FIG.00 · pick and place: a robot arm detects a word and swaps it into the headline",
@@ -111,7 +111,7 @@ DE = dict(
     desc="Ali Ayan Lakhani, Masterstudent Computational Mechanics an der TUM. CAE-Crashsimulation und Unsicherheitsquantifizierung (AUDI), Computer Vision (Krones), nichtlineare Zustandsschätzung.",
     nav=[("work", "Projekte"), ("code", "Code"), ("experience", "Werdegang"), ("skills", "Kenntnisse"), ("contact", "Kontakt")],
     kicker="M.Sc. Computational Mechanics · TUM · München",
-    h1='Eine Simulation ist nur so gut wie ihr <em>Fehlerbalken</em>.',
+    h1='Eine Simulation ist nur so gut wie ihr <span class="nw"><em>Fehlerbalken</em>.</span>',
     sub=("Crashboxen bei AUDI. Ein Rotorblatt mit einem Sensor. Eine Rettungsdrohne in den Alpen.", "Jedes Mal dieselbe Frage: Wie weit können wir dem Ergebnis trauen?"),
     see="Zu den Projekten", rail=["Start", "Projekte", "Code", "Werdegang", "Kenntnisse", "Kontakt"],
     wire_label="ABB.00 · Pick and Place: ein Roboterarm erkennt ein Wort und setzt es in die Überschrift",
@@ -220,7 +220,7 @@ def page(L):
     hp = L["hero_panel"]
     metrics = "".join(f"<div><strong>{e(a)}</strong><span>{e(b)}</span></div>" for a, b in L["metrics"])
     work = ""
-    order = {"beam_filter_comparison": (0, "beamreal"), "pp_window_3d": (1, "flight"), "pp_rgb_lwir": (2, None)}
+    order = {"beam_filter_comparison": (0, "beamreal"), "pp_window_3d": (1, "flight"), "pp_rgb_lwir": (2, "perceive")}
     def key(w):
         for k, (i, _) in order.items():
             if k in w["diagram"]: return i
@@ -232,14 +232,15 @@ def page(L):
             if k in w["diagram"] and live: w["diagram"] = live
         items.append(w)
     links = {"beamreal": '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>',
-             "flight": '<a href="' + GH + 'vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>'}
+             "flight": '<a href="' + GH + 'vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>',
+             "perceive": '<a href="' + GH + 'vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>'}
     for w in items:
         wide = w["diagram"] in links
         meta = "".join(f"<b>{e(m)}</b>" if i == 0 else f"<span>{e(m)}</span>" for i, m in enumerate(w["meta"]))
         bullets = "".join(f"<li>{e(b)}</li>" for b in w["bullets"])
         work += (f'<article class="work reveal{" wide" if wide else ""}"><div><div class="meta">{meta}<span class="status">● {e(w["status"])}</span></div>'
                  f'<h3>{e(w["title"])}</h3><p>{e(w["text"])}</p><ul>{bullets}</ul><p class="stack">{e(w["stack"])}</p></div>'
-                 f'{panel(w["diagram"], (L["console"][1] if w["diagram"] == "beamreal" else L["console"][3]) if wide else w["fig"], "result" if w["diagram"].endswith(".png") else "● live · real data" if wide else "live", w["meta"][0], links.get(w["diagram"], w.get("src", "canvas")), small=not wide)}</article>')
+                 f'{panel(w["diagram"], {"beamreal": L["console"][1], "flight": L["console"][3]}.get(w["diagram"], w["fig"]), "result" if w["diagram"].endswith(".png") else ("● live · real data" if w["diagram"] != "perceive" else "● live") if wide else "live", w["meta"][0], links.get(w["diagram"], w.get("src", "canvas")), small=not wide)}</article>')
     code_cards = "".join(
         f'<article class="card reveal"><p class="tag">github · {e(r)}</p><h3>{e(t)}</h3><p>{e(d)}</p>'
         f'<a class="more" href="{GH}{r}" target="_blank" rel="noopener">{e(L["code_link"])}</a><p class="stack">{e(s)}</p></article>'
@@ -267,6 +268,7 @@ def page(L):
 <link rel="alternate" hreflang="de" href="https://aliayanlakhani.github.io/de.html">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <meta name="theme-color" content="#0b0f14">
 <link rel="stylesheet" href="assets/main.css">
 </head>

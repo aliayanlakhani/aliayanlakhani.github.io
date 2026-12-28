@@ -482,11 +482,66 @@
     };
   }
 
-  const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight, wire, robot };
+  /* Perception pipeline, animated illustration: drone camera sweeps a snow slope; YOLO boxes on the RGB
+     stream, the same people as warm blobs on the LWIR stream, then pixel centre -> map coordinate. */
+  function perceive(cv) {
+    let g = setup(cv);
+    const rnd = (s) => { const x = Math.sin(s * 91.7) * 43758.5; return x - Math.floor(x); };
+    const people = Array.from({ length: 5 }, (_, i) => ({ x: 0.1 + 0.17 * i + rnd(i) * 0.04, y: 0.35 + rnd(i + 3) * 0.4, v: 0.004 + rnd(i + 7) * 0.004, c: (0.86 + rnd(i + 11) * 0.12).toFixed(2) }));
+    const hidden = { x: 0.7, y: 0.62 };                       // only visible in thermal (under snow / in shadow)
+    function terrain(c, x0, y0, W, Hh, off, thermal) {
+      const gr = c.createLinearGradient(x0, y0, x0 + W, y0 + Hh);
+      if (thermal) { gr.addColorStop(0, "#2a0b4a"); gr.addColorStop(0.6, "#4a1270"); gr.addColorStop(1, "#7a1f6a"); }
+      else { gr.addColorStop(0, "#e9edf2"); gr.addColorStop(0.55, "#cfd6de"); gr.addColorStop(1, "#9aa6b3"); }
+      c.fillStyle = gr; c.fillRect(x0, y0, W, Hh);
+      c.strokeStyle = thermal ? "rgba(255,120,200,.18)" : "rgba(60,70,85,.25)"; c.lineWidth = 1;
+      for (let k = 0; k < 7; k++) { c.beginPath();
+        for (let i = 0; i <= 40; i++) { const x = x0 + i / 40 * W, y = y0 + Hh * (0.15 + k * 0.13) + 8 * Math.sin(i * 0.5 + k + off * 6) + 5 * Math.sin(i * 1.3 + k * 2);
+          i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); }
+      c.fillStyle = thermal ? "rgba(20,0,40,.55)" : "rgba(40,48,60,.55)";        // rock ridge
+      c.beginPath(); c.moveTo(x0 + W * 0.62, y0); for (let i = 0; i <= 20; i++) c.lineTo(x0 + W * (0.62 + i * 0.019), y0 + Hh * (0.08 + 0.05 * Math.sin(i * 1.7))); c.lineTo(x0 + W, y0); c.fill();
+    }
+    return (t) => {
+      const { c, w, h } = g; c.clearRect(0, 0, w, h);
+      const pad = 12, top = 34, fw = (w - pad * 3) / 2, fh = h - top - 64, pan = (t * 0.012) % 0.3;
+      const frames = [[pad, "RGB · optical", false], [pad * 2 + fw, "LWIR · thermal", true]];
+      const det = t % 12, nShow = Math.min(people.length, Math.floor(det / 1.1));
+      for (const [x0, label, th] of frames) {
+        c.save(); c.beginPath(); c.rect(x0, top, fw, fh); c.clip();
+        terrain(c, x0, top, fw, fh, pan, th);
+        const P = people.map((p) => ({ ...p, X: x0 + ((p.x + p.v * t - pan) % 1) * fw, Y: top + p.y * fh }));
+        for (const p of P) {
+          if (th) { const gr = c.createRadialGradient(p.X, p.Y, 0, p.X, p.Y, 12); gr.addColorStop(0, "#fff6a0"); gr.addColorStop(0.4, "#ffb020"); gr.addColorStop(1, "rgba(255,80,0,0)");
+            c.fillStyle = gr; c.beginPath(); c.arc(p.X, p.Y, 12, 0, 7); c.fill(); }
+          else { c.fillStyle = "#2b2f36"; c.fillRect(p.X - 2.5, p.Y - 9, 5, 12); c.beginPath(); c.arc(p.X, p.Y - 11, 3, 0, 7); c.fill();
+            c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.ellipse(p.X + 6, p.Y + 4, 8, 2.5, 0.3, 0, 7); c.fill(); }
+        }
+        if (th) { const X = x0 + hidden.x * fw, Y = top + hidden.y * fh, gr = c.createRadialGradient(X, Y, 0, X, Y, 14);
+          gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.35, "#ffc040"); gr.addColorStop(1, "rgba(255,80,0,0)"); c.fillStyle = gr; c.beginPath(); c.arc(X, Y, 14, 0, 7); c.fill(); }
+        // detections
+        c.lineWidth = 1.6; c.font = mono(8.5);
+        P.slice(0, nShow).forEach((p, i) => { const col = th ? "#ff4fd8" : ACCENT; c.strokeStyle = col; c.strokeRect(p.X - 9, p.Y - 17, 18, 26);
+          if (i < 3) { const lab = th ? `T${i + 1} ${p.c}` : `person ${p.c}`; const lw = c.measureText(lab).width + 6; c.fillStyle = col; c.fillRect(p.X - 9, p.Y - 30, lw, 12); c.fillStyle = "#0b0f14"; c.fillText(lab, p.X - 6, p.Y - 21); } });
+        if (th && det > 6) { const X = x0 + hidden.x * fw, Y = top + hidden.y * fh; c.strokeStyle = "#ff4fd8"; c.setLineDash([3, 2]); c.strokeRect(X - 12, Y - 12, 24, 24); c.setLineDash([]);
+          c.fillStyle = "#ff4fd8"; c.fillText("thermal only", X - 26, Y + 24); }
+        c.restore();
+        // scan line
+        const sy = top + ((t * 0.25) % 1) * fh; c.strokeStyle = A(0.35); c.beginPath(); c.moveTo(x0, sy); c.lineTo(x0 + fw, sy); c.stroke();
+        c.strokeStyle = LINE; c.strokeRect(x0, top, fw, fh);
+        c.font = mono(9); c.fillStyle = INK; c.fillText(label, x0, top - 10);
+        c.fillStyle = MUTED; c.textAlign = "right"; c.fillText(th ? "YOLOv8 · thermal weights" : "YOLOv8 · RGB weights", x0 + fw, top - 10); c.textAlign = "left";
+      }
+      const fused = nShow + (det > 6 ? 1 : 0), tgt = people[0];
+      readout(c, pad, h - 34, [["detections", `RGB ${nShow} · LWIR ${fused} · fused ${fused}`], ["target T1 →", `pixel (${(tgt.x * 640).toFixed(0)}, ${(tgt.y * 480).toFixed(0)}) → map (${(412 + tgt.v * t * 900).toFixed(0)} m, ${(87).toFixed(0)} m)`]]);
+      c.font = mono(8.5); c.fillStyle = MUTED; c.textAlign = "right"; c.fillText("illustration of the pipeline", w - pad, h - 10); c.textAlign = "left";
+    };
+  }
+
+  const FACTORY = { fem, montecarlo, estimator, crash, vision, beamreal, flight, wire, robot, perceive };
   const T0 = +new URLSearchParams(location.search).get("t0") || 0;
   const S = window.SHOWCASE || {};
   const PERIOD = {
-    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22, robot: 9 * 10,
+    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22, robot: 9 * 10, perceive: 24,
     beamreal: S.beam ? (S.beam.t.length - 1 + 40) / (50 * 0.35) : 30,
     flight: S.drone ? (S.drone.multi_regime_corridor.t.length - 1 + 25) / 6 : 30,
   };
