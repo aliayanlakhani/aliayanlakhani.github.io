@@ -19,7 +19,7 @@ EN = dict(
     kicker="M.Sc. Computational Mechanics · TUM · Munich",
     h1='A simulation is only as good as its <em>error bar</em>.',
     sub=("Crash boxes at AUDI. A rotor blade with one sensor. A rescue drone in the Alps.", "One question every time: how far can we trust the answer?"),
-    see="See the work", rail=["Start", "Running", "Work", "Code", "Journey", "Skills", "Contact"],
+    see="See the work", rail=["Start", "Work", "Code", "Journey", "Skills", "Contact"],
     wire_label="FIG.00 · pick and place: a robot arm detects a word and swaps it into the headline",
     words=["error bar", "mesh", "material model", "boundary conditions", "load case", "validation"],
     claim="I turn mechanics into reliable numbers: crash simulation, uncertainty quantification and state estimation.",
@@ -113,7 +113,7 @@ DE = dict(
     kicker="M.Sc. Computational Mechanics · TUM · München",
     h1='Eine Simulation ist nur so gut wie ihr <em>Fehlerbalken</em>.',
     sub=("Crashboxen bei AUDI. Ein Rotorblatt mit einem Sensor. Eine Rettungsdrohne in den Alpen.", "Jedes Mal dieselbe Frage: Wie weit können wir dem Ergebnis trauen?"),
-    see="Zu den Projekten", rail=["Start", "Live", "Projekte", "Code", "Werdegang", "Kenntnisse", "Kontakt"],
+    see="Zu den Projekten", rail=["Start", "Projekte", "Code", "Werdegang", "Kenntnisse", "Kontakt"],
     wire_label="ABB.00 · Pick and Place: ein Roboterarm erkennt ein Wort und setzt es in die Überschrift",
     words=["Fehlerbalken", "Netz", "Materialmodell", "Lastfall", "Ersatzmodell", "Konfidenzintervall"],
     claim="Ich mache aus Mechanik belastbare Zahlen: Crashsimulation, Unsicherheitsquantifizierung und Zustandsschätzung.",
@@ -220,12 +220,26 @@ def page(L):
     hp = L["hero_panel"]
     metrics = "".join(f"<div><strong>{e(a)}</strong><span>{e(b)}</span></div>" for a, b in L["metrics"])
     work = ""
-    for w in L["work"]:
+    order = {"beam_filter_comparison": (0, "beamreal"), "pp_window_3d": (1, "flight"), "pp_rgb_lwir": (2, None)}
+    def key(w):
+        for k, (i, _) in order.items():
+            if k in w["diagram"]: return i
+        return 9
+    items = []
+    for w in sorted(L["work"], key=key):
+        w = dict(w)
+        for k, (_, live) in order.items():
+            if k in w["diagram"] and live: w["diagram"] = live
+        items.append(w)
+    links = {"beamreal": '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>',
+             "flight": '<a href="' + GH + 'vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>'}
+    for w in items:
+        wide = w["diagram"] in links
         meta = "".join(f"<b>{e(m)}</b>" if i == 0 else f"<span>{e(m)}</span>" for i, m in enumerate(w["meta"]))
         bullets = "".join(f"<li>{e(b)}</li>" for b in w["bullets"])
-        work += (f'<article class="work reveal"><div><div class="meta">{meta}<span class="status">● {e(w["status"])}</span></div>'
+        work += (f'<article class="work reveal{" wide" if wide else ""}"><div><div class="meta">{meta}<span class="status">● {e(w["status"])}</span></div>'
                  f'<h3>{e(w["title"])}</h3><p>{e(w["text"])}</p><ul>{bullets}</ul><p class="stack">{e(w["stack"])}</p></div>'
-                 f'{panel(w["diagram"], w["fig"], "result" if w["diagram"].endswith(".png") else "live", w["meta"][0], w.get("src", "canvas"), small=True)}</article>')
+                 f'{panel(w["diagram"], (L["console"][1] if w["diagram"] == "beamreal" else L["console"][3]) if wide else w["fig"], "result" if w["diagram"].endswith(".png") else "● live · real data" if wide else "live", w["meta"][0], links.get(w["diagram"], w.get("src", "canvas")), small=not wide)}</article>')
     code_cards = "".join(
         f'<article class="card reveal"><p class="tag">github · {e(r)}</p><h3>{e(t)}</h3><p>{e(d)}</p>'
         f'<a class="more" href="{GH}{r}" target="_blank" rel="noopener">{e(L["code_link"])}</a><p class="stack">{e(s)}</p></article>'
@@ -235,7 +249,7 @@ def page(L):
         f'<div><h3>{e(c)}</h3><p class="org">{e(d)}</p><p>{e(x)}</p></div></div>'
         for a, b, c, d, x, now in L["timeline"])
     caps = "".join(f'<div class="cap reveal"><h3>{e(h)}</h3><ul>{"".join(f"<li>{e(i)}</li>" for i in items)}</ul></div>' for h, items in L["caps"])
-    ids = ["top", "running", "work", "code", "experience", "skills", "contact"]
+    ids = ["top", "work", "code", "experience", "skills", "contact"]
     rail = "".join(f'<a href="#{i}" data-i="{k}"><b>{k:02d}</b><span>{e(n)}</span></a>' for k, (i, n) in enumerate(zip(ids, L["rail"])))
     term = "<br>".join(f"<span>{e(k)}:</span> {v}" for k, v in L["term"])
     return f"""<!DOCTYPE html>
@@ -284,21 +298,13 @@ def page(L):
   </div>
   <div class="hero-wire"><canvas data-diagram="robot" data-noplayer data-words='{e(json.dumps(L["words"], ensure_ascii=False))}' aria-label="{e(L['wire_label'])}" role="img"></canvas></div>
 </section>
-<section id="running" class="console" data-rail="1">
-  <p class="console-title"><span class="live-dot"></span>{e(L['console'][0])}</p>
-  <div class="tilt"><div class="console-grid">
-    {panel("beamreal", L['console'][1], "● real data", L['console'][2], '<a href="' + GH + 'rotating-beam-state-estimation" target="_blank" rel="noopener">code →</a>')}
-    {panel("flight", L['console'][3], "● real data", "path planning & perception: my part", '<a href="https://github.com/aliayanlakhani/vtol-sar-path-planning-perception" target="_blank" rel="noopener">code →</a>')}
-  </div></div>
-  <p class="console-cap">{e(L['console'][4])}</p>
-</section>
 <div class="metrics reveal">{metrics}</div>
 
-<section id="work" class="chapter" data-rail="2">{chapter_head(L['ch_work'])}{work}</section>
-<section id="code" class="chapter" data-rail="3">{chapter_head(L['ch_code'])}<div class="grid">{code_cards}</div></section>
-<section id="experience" class="chapter" data-rail="4">{chapter_head(L['ch_exp'])}<div class="timeline">{tl}</div></section>
-<section id="skills" class="chapter" data-rail="5">{chapter_head(L['ch_skills'])}<div class="caps">{caps}</div></section>
-<section id="contact" class="chapter" data-rail="6">{chapter_head(L['ch_contact'])}
+<section id="work" class="chapter" data-rail="1">{chapter_head(L['ch_work'])}{work}</section>
+<section id="code" class="chapter" data-rail="2">{chapter_head(L['ch_code'])}<div class="grid">{code_cards}</div></section>
+<section id="experience" class="chapter" data-rail="3">{chapter_head(L['ch_exp'])}<div class="timeline">{tl}</div></section>
+<section id="skills" class="chapter" data-rail="4">{chapter_head(L['ch_skills'])}<div class="caps">{caps}</div></section>
+<section id="contact" class="chapter" data-rail="5">{chapter_head(L['ch_contact'])}
   <div class="contact reveal"><div><h3>{e(L['contact_h'])}</h3><p>{e(L['contact_p'])}</p>
   <div class="actions"><a class="btn primary" href="mailto:{MAIL}">{e(L['mail_btn'])}</a><a class="btn" href="{cv[1]}" download>{e(cv[0])}</a></div></div>
   <div class="term">{term}</div></div>
@@ -316,7 +322,7 @@ const rl=[...document.querySelectorAll('.rail a')];
 const ro=new IntersectionObserver(es=>es.forEach(x=>{{if(x.isIntersecting){{rl.forEach(a=>a.classList.toggle('on',a.dataset.i===x.target.dataset.rail))}}}}),{{rootMargin:'-45% 0px -50% 0px'}});
 document.querySelectorAll('[data-rail]').forEach(s=>ro.observe(s));
 document.getElementById('themeBtn').onclick=()=>{{const d=document.documentElement,n=d.dataset.theme==='light'?'dark':'light';d.dataset.theme=n;try{{localStorage.setItem('theme',n)}}catch(e){{}}window.__retheme&&window.__retheme()}};
-const tilt=document.querySelector('.tilt');
+const tilt=null;
 const onScroll=()=>{{if(!tilt)return;const r=tilt.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight*0.9)));tilt.style.transform=`perspective(1400px) rotateX(${{(1-p)*14}}deg) scale(${{0.94+0.06*p}})`;}};
 addEventListener('scroll',onScroll,{{passive:true}});onScroll();
 </script>

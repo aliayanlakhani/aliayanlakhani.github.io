@@ -393,7 +393,7 @@
   function robot(cv) {
     let g = setup(cv);
     const words = JSON.parse(cv.dataset.words || '["error bar"]');
-    const T = 6.5, NT = words.length - 1;
+    const T = 9, NT = words.length - 1;
     const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
     const em = document.querySelector(".hero h1 em"); let shown = words[0];
     function stateAt(c) { // slot word and tray after c completed swaps
@@ -403,7 +403,7 @@
     }
     return (t) => {
       const { c, w, h } = g; c.clearRect(0, 0, w, h);
-      const cyc = Math.floor(t / T), u = t - cyc * T, st = stateAt(cyc), j = cyc % NT;
+      const cyc = Math.floor(t / T), u = (t - cyc * T) * 6.5 / T, st = stateAt(cyc), j = cyc % NT;
       // layout
       const base = [w * 0.66, h * 0.93], L1 = h * 0.40, L2 = h * 0.38, L3 = h * 0.07;
       const tw = Math.min(150, w * 0.3), th = 30;
@@ -423,10 +423,10 @@
       const q2 = -Math.acos(Math.max(-1, Math.min(1, cq2))), q1 = Math.atan2(dy, dx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
       const el = [base[0] + L1 * Math.cos(q1), base[1] + L1 * Math.sin(q1)];
       const holding = u > 2.1 && u < 4.2, grip = holding ? 6 : 13;
-      const glow = (on) => { c.shadowColor = A(0.8); c.shadowBlur = on ? 12 : 0; };
+      const glow = (on) => { c.shadowColor = A(0.45); c.shadowBlur = on ? 6 : 0; };
 
       // floor grid in perspective
-      c.strokeStyle = A(0.08); c.lineWidth = 1;
+      c.strokeStyle = A(0.05); c.lineWidth = 1;
       for (let i = -6; i <= 6; i++) { c.beginPath(); c.moveTo(w / 2 + i * 60, h * 0.99); c.lineTo(w / 2 + i * 22, h * 0.5); c.stroke(); }
       for (let k = 0; k < 6; k++) { const y = h * (0.99 - k * 0.09); c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
 
@@ -486,7 +486,7 @@
   const T0 = +new URLSearchParams(location.search).get("t0") || 0;
   const S = window.SHOWCASE || {};
   const PERIOD = {
-    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22, robot: 6.5 * 10,
+    fem: 2 * Math.PI / 1.4, crash: 7, vision: 1.25 / 0.18, montecarlo: 30, estimator: 48, wire: 2 * Math.PI / 0.22, robot: 9 * 10,
     beamreal: S.beam ? (S.beam.t.length - 1 + 40) / (50 * 0.35) : 30,
     flight: S.drone ? (S.drone.multi_regime_corridor.t.length - 1 + 25) / 6 : 30,
   };
